@@ -1,0 +1,50 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonreg/svd"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncli",
+  "moonbitstack/moonreg/spec",
+}
+
+// Values
+pub fn generate_pac(SvdDevice) -> String
+
+pub fn parse_svd(String) -> SvdDevice raise @spec.Refused
+
+pub fn svdgen_cli_spec() -> @mooncli.Spec
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct SvdDevice {
+  name : String
+  peripherals : Array[SvdPeripheral]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SvdField {
+  name : String
+  bit_offset : Int32
+  bit_width : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SvdPeripheral {
+  name : String
+  base_address : UInt64
+  registers : Array[SvdRegister]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SvdRegister {
+  name : String
+  offset : UInt64
+  access : String
+  fields : Array[SvdField]
+}
+
+// Type aliases
+
+// Traits

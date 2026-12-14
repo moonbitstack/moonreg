@@ -1,0 +1,7 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncli",
+  "moonbitstack/moonreg/spec",
+  "moonbitstack/moonxml",
+  "moonbitstack/moonxml/xml",
+}

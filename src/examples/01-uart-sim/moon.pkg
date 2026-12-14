@@ -1,0 +1,5 @@
+import {
+  "moonbitstack/moonreg",
+}
+
+pkgtype(kind: "executable")

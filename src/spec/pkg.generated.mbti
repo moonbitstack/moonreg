@@ -1,0 +1,109 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonreg/spec"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn verify_layout_smt(ArrayView[(String, Int64, Int64)], Int64) -> Bool raise Refused
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  OutOfBounds(offset~ : UInt64, width~ : Int32, size~ : UInt64)
+  Unaligned(offset~ : UInt64, align~ : Int32)
+  Overlap(String)
+  SmtRejected(String)
+  SvdParse(String)
+}
+pub impl Show for Refused
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct BitFlags {
+  bits : UInt32
+}
+pub fn BitFlags::has(Self, UInt32) -> Bool
+pub fn BitFlags::of(UInt32) -> Self
+pub fn BitFlags::with_cleared(Self, UInt32) -> Self
+pub fn BitFlags::with_set(Self, UInt32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BoundedRegion {
+  base : UInt64
+  size : UInt64
+}
+pub fn BoundedRegion::check_offset(Self, UInt64, Int32) -> UInt64 raise Refused
+pub fn BoundedRegion::new(UInt64, UInt64) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Field {
+  offset : Int32
+  width : Int32
+}
+pub fn Field::extract(Self, UInt32) -> UInt32
+pub fn Field::insert(Self, UInt32, UInt32) -> UInt32
+pub fn Field::mask(Self) -> UInt32
+pub fn Field::new(Int32, Int32) -> Self
+
+pub(all) enum ReadOnly {
+  ReadOnly
+}
+pub impl Default for ReadOnly
+pub impl CanRead for ReadOnly
+
+pub(all) enum ReadWrite {
+  ReadWrite
+}
+pub impl Default for ReadWrite
+pub impl CanRead for ReadWrite
+pub impl CanWrite for ReadWrite
+
+pub struct Reg[Access] {
+  addr : UInt64
+  access : Access
+}
+pub fn[Access : Default] Reg::at(UInt64) -> Self[Access]
+pub fn[Access : CanW1C] Reg::clear_bits(Self[Access], &MmioBus, UInt32) -> Unit raise Refused
+pub fn[Access : CanRead] Reg::read(Self[Access], &MmioBus) -> UInt32 raise Refused
+pub fn[Access : CanWrite] Reg::write(Self[Access], &MmioBus, UInt32) -> Unit raise Refused
+
+pub(all) enum Write1ToClear {
+  Write1ToClear
+}
+pub impl Default for Write1ToClear
+pub impl CanRead for Write1ToClear
+pub impl CanW1C for Write1ToClear
+
+pub(all) enum WriteOnly {
+  WriteOnly
+}
+pub impl Default for WriteOnly
+pub impl CanWrite for WriteOnly
+
+// Type aliases
+
+// Traits
+pub(open) trait CanRead {
+  fn allow_read(Self) -> Bool
+}
+
+pub(open) trait CanW1C {
+  fn allow_w1c(Self) -> Bool
+}
+
+pub(open) trait CanWrite {
+  fn allow_write(Self) -> Bool
+}
+
+pub(open) trait MmioBus {
+  fn read_u8(Self, UInt64) -> Byte raise Refused
+  fn read_u16(Self, UInt64) -> UInt16 raise Refused
+  fn read_u32(Self, UInt64) -> UInt32 raise Refused
+  fn read_u64(Self, UInt64) -> UInt64 raise Refused
+  fn write_u8(Self, UInt64, Byte) -> Unit raise Refused
+  fn write_u16(Self, UInt64, UInt16) -> Unit raise Refused
+  fn write_u32(Self, UInt64, UInt32) -> Unit raise Refused
+  fn write_u64(Self, UInt64, UInt64) -> Unit raise Refused
+}

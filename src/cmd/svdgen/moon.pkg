@@ -1,0 +1,7 @@
+import {
+  "moonbitlang/core/env",
+  "moonbitstack/mooncli",
+  "moonbitstack/moonreg/svd",
+}
+
+pkgtype(kind: "executable")

@@ -1,0 +1,43 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonreg/sim"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonreg/spec",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum BusOpKind {
+  Read
+  Write
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct BusTraceEntry {
+  op : BusOpKind
+  addr : UInt64
+  width : Int32
+  value : UInt64
+}
+
+pub struct SimBus {
+  region : @spec.BoundedRegion
+  mem : Map[UInt64, UInt32]
+  w1c_addrs : Map[UInt64, Bool]
+  ro_addrs : Map[UInt64, Bool]
+  trace : Array[BusTraceEntry]
+}
+pub fn SimBus::mark_ro(Self, UInt64) -> Unit
+pub fn SimBus::mark_w1c(Self, UInt64) -> Unit
+pub fn SimBus::new(UInt64, UInt64) -> Self
+pub fn SimBus::seed_u32(Self, UInt64, UInt32) -> Unit
+pub impl @spec.MmioBus for SimBus
+
+// Type aliases
+
+// Traits

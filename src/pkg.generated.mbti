@@ -1,0 +1,65 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonreg"
+
+import {
+  "moonbitstack/mooncli",
+  "moonbitstack/moonreg/sim",
+  "moonbitstack/moonreg/spec",
+  "moonbitstack/moonreg/svd",
+}
+
+// Values
+pub fn generate_pac(@svd.SvdDevice) -> String
+
+pub fn parse_svd(String) -> @svd.SvdDevice raise @spec.Refused
+
+pub fn svdgen_cli_spec() -> @mooncli.Spec
+
+pub fn verify_layout_smt(ArrayView[(String, Int64, Int64)], Int64) -> Bool raise @spec.Refused
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @spec {type BitFlags}
+
+pub using @spec {type BoundedRegion}
+
+pub using @sim {type BusOpKind}
+
+pub using @sim {type BusTraceEntry}
+
+pub using @spec {type Field}
+
+pub using @spec {type ReadOnly}
+
+pub using @spec {type ReadWrite}
+
+pub using @spec {type Refused}
+
+pub using @spec {type Reg}
+
+pub using @sim {type SimBus}
+
+pub using @svd {type SvdDevice}
+
+pub using @svd {type SvdField}
+
+pub using @svd {type SvdPeripheral}
+
+pub using @svd {type SvdRegister}
+
+pub using @spec {type Write1ToClear}
+
+pub using @spec {type WriteOnly}
+
+pub using @spec {trait CanRead}
+
+pub using @spec {trait CanW1C}
+
+pub using @spec {trait CanWrite}
+
+pub using @spec {trait MmioBus}
+
+// Traits
