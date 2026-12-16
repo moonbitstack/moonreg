@@ -1,6 +1,6 @@
 name = "moonbitstack/moonreg"
 
-version = "0.1.1"
+version = "0.1.2"
 
 readme = "README.md"
 
@@ -24,7 +24,7 @@ description = "Phantom-typed MMIO registers, bitfields, bounded regions, determi
 
 import {
   "moonbitstack/moonast@0.3.3",
-  "moonbitstack/moonvar@0.3.4",
+  "moonbitstack/moonvar@0.3.5",
   "moonbitstack/moonxml@0.2.2",
   "moonbitstack/moonsmt@0.1.1",
   "moonbitstack/mooncli@0.1.0",

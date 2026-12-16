@@ -192,6 +192,28 @@ pub fn BitFlags::with_cleared(self : BitFlags, mask : UInt32) -> BitFlags {
 }
 
 ///|
+/// Test whether bit `index` (`0..31`) is set (`flags[bit]`).
+#alias("_[_]")
+pub fn BitFlags::bit(self : BitFlags, index : Int32) -> Bool {
+  index >= 0 && index < 32 && (self.bits & (1U << index)) != 0U
+}
+
+///|
+pub impl BitAnd for BitFlags with fn land(self, other) {
+  { bits: self.bits & other.bits, }
+}
+
+///|
+pub impl BitOr for BitFlags with fn lor(self, other) {
+  { bits: self.bits | other.bits, }
+}
+
+///|
+pub impl BitXOr for BitFlags with fn lxor(self, other) {
+  { bits: self.bits ^ other.bits, }
+}
+
+///|
 /// Multi-bit field inside a 32-bit register.
 #derive(Eq, @debug.Debug)
 pub(all) struct Field {
@@ -253,6 +275,20 @@ pub fn BoundedRegion::check_offset(
     raise Refused::Unaligned(offset~, align=width)
   }
   self.base + offset
+}
+
+///|
+/// Assert `offset` is aligned and in-bounds for `width`, capturing caller `SourceLoc`.
+#callsite(autofill(loc))
+pub fn BoundedRegion::require_offset(
+  self : BoundedRegion,
+  offset : UInt64,
+  width : Int32,
+  loc~ : SourceLoc,
+) -> UInt64 {
+  self.check_offset(offset, width) catch {
+    err => abort("moonreg: \{err} (at \{loc})")
+  }
 }
 
 ///|

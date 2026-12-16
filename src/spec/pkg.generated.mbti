@@ -24,10 +24,15 @@ pub impl Show for Refused
 pub(all) struct BitFlags {
   bits : UInt32
 }
+#alias("_[_]")
+pub fn BitFlags::bit(Self, Int32) -> Bool
 pub fn BitFlags::has(Self, UInt32) -> Bool
 pub fn BitFlags::of(UInt32) -> Self
 pub fn BitFlags::with_cleared(Self, UInt32) -> Self
 pub fn BitFlags::with_set(Self, UInt32) -> Self
+pub impl BitAnd for BitFlags
+pub impl BitOr for BitFlags
+pub impl BitXOr for BitFlags
 
 #derive(Eq, @debug.Debug)
 pub(all) struct BoundedRegion {
@@ -36,6 +41,8 @@ pub(all) struct BoundedRegion {
 }
 pub fn BoundedRegion::check_offset(Self, UInt64, Int32) -> UInt64 raise Refused
 pub fn BoundedRegion::new(UInt64, UInt64) -> Self
+#callsite(autofill(loc))
+pub fn BoundedRegion::require_offset(Self, UInt64, Int32, loc~ : SourceLoc) -> UInt64
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Field {
