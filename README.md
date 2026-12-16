@@ -29,6 +29,10 @@ test "readme quick start" {
 | :---: | :---: | :---: |
 | `Field::insert` / `extract` & W1C | Python bitwise reference | Exact bit-for-bit |
 
+## Conformance
+
+- SVD/CMSIS-SVD register field masks, bounded read/write, and bitflag laws proved in `src/laws` (`moon prove src/laws`) and checked via `scripts/verify_reg_ref.py`.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
