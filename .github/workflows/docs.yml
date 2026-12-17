@@ -64,6 +64,10 @@ jobs:
         with:
           path: docs
 
+      # Give the artifact index a moment to publish before deploy-pages queries it.
+      - name: settle the artifact index
+        run: sleep 10
+
       - name: deploy
         id: deployment
         uses: actions/deploy-pages@v5
