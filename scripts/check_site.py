@@ -68,7 +68,12 @@ REQUIRED = [
     "docs/api.template.html",
     "docs/demo.html",
     "docs/assets/logo.svg",
+    "docs/assets/base.css",
     "docs/assets/site.css",
+    "docs/assets/home.css",
+    "docs/assets/bench.css",
+    "docs/assets/api.css",
+    "docs/assets/responsive.css",
     "docs/assets/site.js",
     "docs/assets/boot.js",
     "docs/assets/demo.js",
@@ -78,15 +83,19 @@ REQUIRED = [
     "scripts/check_snippets.py",
     "scripts/check_site.py",
     "src/examples/browser/moon.pkg",
-    "src/examples/browser/main.mbt",
+    "src/examples/browser/device.mbt",
+    "src/examples/browser/ops.mbt",
+    "src/examples/browser/exports.mbt",
     ".github/workflows/docs.yml",
     ".github/workflows/ci.yml",
 ]
 for rel in REQUIRED:
     check((ROOT / rel).is_file(), f"missing required file: {rel}")
 
-css_path = DOCS / "assets" / "site.css"
-css = text_of(css_path)
+CSS_FILES = ("base.css", "site.css", "home.css", "bench.css", "api.css", "responsive.css")
+css = "\n".join(text_of(DOCS / "assets" / name) for name in CSS_FILES)
+for css_name in CSS_FILES:
+    check(len(text_of(DOCS / "assets" / css_name).splitlines()) <= 1000, f"assets/{css_name} exceeds 1000 lines")
 index_html = text_of(DOCS / "index.html")
 guide_html = text_of(DOCS / "guide.html")
 demo_html = text_of(DOCS / "demo.html")
@@ -104,7 +113,9 @@ ci_yml = text_of(ROOT / ".github" / "workflows" / "ci.yml")
 gitignore = text_of(ROOT / ".gitignore")
 moonignore = text_of(ROOT / ".moonignore")
 glue_pkg = text_of(SRC / "examples" / "browser" / "moon.pkg")
-glue_mbt = text_of(SRC / "examples" / "browser" / "main.mbt")
+glue_mbt = "\n".join(text_of(path) for path in sorted((SRC / "examples" / "browser").glob("*.mbt")))
+for glue_file in (SRC / "examples" / "browser").glob("*.mbt"):
+    check(len(text_of(glue_file).splitlines()) <= 1000, f"browser glue file {glue_file.name} exceeds 1000 lines")
 mod_text = text_of(ROOT / "moon.mod")
 version = re.search(r'^version\s*=\s*"([^"]+)"', mod_text, re.M).group(1)
 
@@ -120,7 +131,12 @@ text_files = [
     DOCS / "demo.html",
     DOCS / "api.html",
     DOCS / "api.template.html",
+    DOCS / "assets" / "base.css",
     DOCS / "assets" / "site.css",
+    DOCS / "assets" / "home.css",
+    DOCS / "assets" / "bench.css",
+    DOCS / "assets" / "api.css",
+    DOCS / "assets" / "responsive.css",
     DOCS / "assets" / "site.js",
     DOCS / "assets" / "boot.js",
     DOCS / "assets" / "demo.js",
@@ -246,7 +262,16 @@ for name, (key, current_href) in PAGES.items():
         check("xmlns='http://www.w3.org/2000/svg'" in uri, f"{name}: favicon lacks xmlns with single quotes")
         check("<svg" in uri or "%3Csvg" in uri, f"{name}: favicon lacks svg root")
         check('"' not in uri, f"{name}: favicon contains double quotes inside href")
-    check(text.index("assets/boot.js") < text.index("assets/site.css") < text.index("assets/site.js"), f"{name}: head order is not boot -> css -> site.js")
+    css_positions = [text.find('href="assets/' + css_name + '"') for css_name in CSS_FILES if ('href="assets/' + css_name + '"') in text]
+    for css_name in ("base.css", "site.css", "responsive.css"):
+        check(('href="assets/' + css_name + '"') in text, f"{name}: missing stylesheet {css_name}")
+    if name == "index.html":
+        check('href="assets/home.css"' in text, f"{name}: missing home.css")
+    if name == "demo.html":
+        check('href="assets/bench.css"' in text, f"{name}: missing bench.css")
+    if name == "api.html":
+        check('href="assets/api.css"' in text, f"{name}: missing api.css")
+    check(text.index("assets/boot.js") < min(css_positions) and max(css_positions) < text.index("assets/site.js"), f"{name}: head order is not boot -> stylesheets -> site.js")
     check("assets/logo.svg" in text, f"{name}: page does not show the logo")
     check('<header class="board-head">' in text and '<footer class="board-foot">' in text, f"{name}: missing board header/footer")
     check("<main" in text and "</main>" in text, f"{name}: missing main landmark")
