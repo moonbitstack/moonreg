@@ -192,6 +192,11 @@ fn hex64(value : UInt64) -> String {
 }
 
 ///|
+fn hex_addr(value : UInt64) -> String {
+  "0x" + hex_uint(value, 8)
+}
+
+///|
 fn obj(pairs : Array[(String, Json)]) -> Json {
   Json::object(Map(pairs))
 }
@@ -289,10 +294,19 @@ fn peek_u64(bus : @moonreg.SimBus, offset : UInt64) -> UInt64 {
 
 ///|
 fn field_json(field : @moonreg.SvdField) -> Json {
+  let max_value : UInt32 = if field.bit_width >= 32 {
+    0xFFFF_FFFFU
+  } else if field.bit_width <= 0 {
+    0U
+  } else {
+    (1U << field.bit_width) - 1U
+  }
   obj([
     ("name", Json::string(field.name)),
     ("offset", Json::number(field.bit_offset.to_double())),
     ("width", Json::number(field.bit_width.to_double())),
+    ("max", Json::string(hex32(max_value))),
+    ("max_dec", Json::number(max_value.to_double())),
   ])
 }
 
@@ -304,7 +318,7 @@ fn register_meta_json(reg : @moonreg.SvdRegister) -> Json {
     ("name", Json::string(reg.name)),
     ("offset", Json::string("0x" + hex_uint(reg.offset, 2))),
     ("offset_dec", Json::number(reg.offset.to_int().to_double())),
-    ("address", Json::string(hex64(BASE + reg.offset))),
+    ("address", Json::string(hex_addr(BASE + reg.offset))),
     ("access", Json::string(reg.access)),
     ("semantics", Json::string(sem)),
     ("width", Json::number(register_width(reg).to_double())),
@@ -326,9 +340,31 @@ fn register_state_json(
   } else {
     Json::string(hex32(peek_u32(bus, reg.offset)))
   }
+  let bits : Json = if sem == "wo" {
+    Json::null()
+  } else if width == 64 {
+    let lo = @moonreg.BitFlags::of(peek_u32(bus, reg.offset))
+    let hi = @moonreg.BitFlags::of(peek_u32(bus, reg.offset + 4UL))
+    let arr : Array[Json] = []
+    for i = 0; i < 32; i = i + 1 {
+      arr.push(Json::boolean(lo[i]))
+    }
+    for i = 0; i < 32; i = i + 1 {
+      arr.push(Json::boolean(hi[i]))
+    }
+    Json::array(arr)
+  } else {
+    let flags = @moonreg.BitFlags::of(peek_u32(bus, reg.offset))
+    let arr : Array[Json] = []
+    for i = 0; i < 32; i = i + 1 {
+      arr.push(Json::boolean(flags[i]))
+    }
+    Json::array(arr)
+  }
   obj([
     ("name", Json::string(reg.name)),
     ("value", value),
+    ("bits", bits),
     ("readable", Json::boolean(sem != "wo")),
     ("writable", Json::boolean(sem != "ro")),
   ])
@@ -348,7 +384,7 @@ fn trace_json(bus : @moonreg.SimBus, limit : Int32) -> Json {
     entries.push(
       obj([
         ("op", Json::string(op)),
-        ("addr", Json::string(hex64(entry.addr))),
+        ("addr", Json::string(hex_addr(entry.addr))),
         ("width", Json::number(entry.width.to_double())),
         ("value", Json::string(hex_uint(entry.value, entry.width * 2))),
       ]),
@@ -378,7 +414,7 @@ fn snapshot_json() -> String {
   obj([
     ("device", Json::string(device.name)),
     ("peripheral", Json::string(peripheral_name)),
-    ("base", Json::string(hex64(BASE))),
+    ("base", Json::string(hex_addr(BASE))),
     ("size", Json::number(SIZE.to_int().to_double())),
     ("registers", regs),
     ("trace", trace_json(state.bus, 48)),
@@ -519,7 +555,7 @@ fn describe_json() -> String {
   }
   obj([
     ("device", Json::string(device.name)),
-    ("base", Json::string(hex64(BASE))),
+    ("base", Json::string(hex_addr(BASE))),
     ("size", Json::number(SIZE.to_int().to_double())),
     ("peripheral", periph),
     ("pac", Json::string(@moonreg.generate_pac(device))),
@@ -798,7 +834,7 @@ fn op_probe_read(offset_text : String) -> String {
       match res {
         Ok(value) => {
           bench.val.status = "ok"
-          bench.val.message = "Reg[ReadWrite]::at(\{hex64(addr)}).read -> \{hex32(value)}."
+          bench.val.message = "Reg[ReadWrite]::at(\{hex_addr(addr)}).read -> \{hex32(value)}."
           snapshot_json()
         }
         Err(e) => settle("refused", Show::to_string(e))
@@ -823,7 +859,7 @@ fn op_probe_write(offset_text : String, value_text : String) -> String {
       match res {
         Ok(_) => {
           bench.val.status = "ok"
-          bench.val.message = "Reg[ReadWrite]::at(\{hex64(addr)}).write(\{hex32(value)}) succeeded; the offset is inside the 64-byte window and 4-byte aligned."
+          bench.val.message = "Reg[ReadWrite]::at(\{hex_addr(addr)}).write(\{hex32(value)}) succeeded; the offset is inside the 64-byte window and 4-byte aligned."
           snapshot_json()
         }
         Err(e) => settle("refused", Show::to_string(e))
@@ -849,7 +885,7 @@ fn op_raw(op : String, offset_text : String, value_text : String) -> String {
         match res {
           Ok(_) => {
             bench.val.status = "ok"
-            bench.val.message = "Raw MmioBus::write_u32(\{hex64(addr)}, \{hex32(value)}); the trace records the transfer."
+            bench.val.message = "Raw MmioBus::write_u32(\{hex_addr(addr)}, \{hex32(value)}); the trace records the transfer."
             snapshot_json()
           }
           Err(e) => settle("refused", Show::to_string(e))
@@ -861,7 +897,7 @@ fn op_raw(op : String, offset_text : String, value_text : String) -> String {
         match res {
           Ok(value) => {
             bench.val.status = "ok"
-            bench.val.message = "Raw MmioBus::read_u32(\{hex64(addr)}) -> \{hex32(value)}."
+            bench.val.message = "Raw MmioBus::read_u32(\{hex_addr(addr)}) -> \{hex32(value)}."
             snapshot_json()
           }
           Err(e) => settle("refused", Show::to_string(e))
