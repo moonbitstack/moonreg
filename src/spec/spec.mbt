@@ -333,7 +333,7 @@ pub fn BoundedRegion::require_offset(
 }
 
 ///|
-/// Verify via moonsmt that all `(name, offset, size)` register intervals are pairwise disjoint and fit inside `region_size`.
+/// Verify with an SMT solver that all `(name, offset, size)` register intervals are pairwise disjoint and fit inside `region_size`.
 pub fn verify_layout_smt(
   regs : ArrayView[(String, Int64, Int64)],
   region_size : Int64,
