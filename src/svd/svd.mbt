@@ -1,4 +1,5 @@
 ///|
+/// One named bit field of an SVD register: name, starting bit, and width.
 #derive(Eq, @debug.Debug)
 pub(all) struct SvdField {
   name : String
@@ -7,6 +8,8 @@ pub(all) struct SvdField {
 }
 
 ///|
+/// One SVD register: name, byte offset from its peripheral base, access string,
+/// and its fields.
 #derive(Eq, @debug.Debug)
 pub(all) struct SvdRegister {
   name : String
@@ -16,6 +19,7 @@ pub(all) struct SvdRegister {
 }
 
 ///|
+/// One SVD peripheral: name, base address, and registers.
 #derive(Eq, @debug.Debug)
 pub(all) struct SvdPeripheral {
   name : String
@@ -24,6 +28,7 @@ pub(all) struct SvdPeripheral {
 }
 
 ///|
+/// Parsed CMSIS-SVD device: name and peripherals.
 #derive(Eq, @debug.Debug)
 pub(all) struct SvdDevice {
   name : String
@@ -70,7 +75,9 @@ fn first_child_text(sel : @moonxml.Selection, tag : String) -> String? {
 }
 
 ///|
-/// Parse CMSIS-SVD XML text via moonxml into an SvdDevice model.
+/// Parse CMSIS-SVD XML text into an `SvdDevice`, reading peripherals,
+/// registers, access kinds, and bit fields. Malformed XML raises
+/// `Refused::SvdParse`.
 pub fn parse_svd(xml_src : String) -> SvdDevice raise @spec.Refused {
   let doc = @xml.loads(xml_src) catch {
     e => raise @spec.Refused::SvdParse(Show::to_string(e))
@@ -123,7 +130,9 @@ pub fn parse_svd(xml_src : String) -> SvdDevice raise @spec.Refused {
 }
 
 ///|
-/// Generate type-safe MoonBit Peripheral Access Crate (PAC) source from an SvdDevice.
+/// Generate MoonBit Peripheral Access Crate source from an `SvdDevice`: a
+/// `pub let` base address per peripheral, a typed `Reg` constructor per
+/// register, and a `Field` binding per bit field.
 pub fn generate_pac(dev : SvdDevice) -> String {
   let sb = StringBuilder()
   sb.write_string("// Generated PAC for \{dev.name} by moonreg\n\n")
@@ -152,6 +161,8 @@ pub fn generate_pac(dev : SvdDevice) -> String {
 }
 
 ///|
+/// Command-line specification for `svdgen`: one required positional input path
+/// naming the `.svd` file to read.
 pub fn svdgen_cli_spec() -> @mooncli.Spec {
   @mooncli.Spec::of(
     "svdgen",

@@ -1,4 +1,7 @@
 ///|
+/// Every way a register access or layout check can be refused: an offset outside
+/// its bounded window, a misaligned transfer, overlapping register slots, a
+/// rejected SMT layout, or malformed SVD input.
 #derive(Eq, @debug.Debug)
 pub(all) suberror Refused {
   OutOfBounds(offset~ : UInt64, width~ : Int32, size~ : UInt64)
@@ -26,7 +29,9 @@ pub impl Show for Refused with fn output(self, logger) {
 }
 
 ///|
-/// Open MMIO bus contract (physical volatile native or deterministic SimBus).
+/// Open contract for a memory-mapped bus: native volatile memory, a deterministic
+/// test bus, a debug probe, or a custom transport. Register handles take any
+/// implementation by reference, so a driver written against `Reg` never changes.
 pub(open) trait MmioBus {
   fn read_u8(Self, UInt64) -> Byte raise Refused
   fn read_u16(Self, UInt64) -> UInt16 raise Refused
@@ -39,22 +44,30 @@ pub(open) trait MmioBus {
 }
 
 ///|
-/// Phantom access markers for compile-time register safety.
+/// Phantom access marker for registers that can be read but not written, such as
+/// a status register.
 pub(all) enum ReadOnly {
   ReadOnly
 }
 
 ///|
+/// Phantom access marker for registers that accept writes but cannot be read
+/// back, such as a transmit data register.
 pub(all) enum WriteOnly {
   WriteOnly
 }
 
 ///|
+/// Phantom access marker for registers that can be both read and written, such
+/// as a control or configuration register.
 pub(all) enum ReadWrite {
   ReadWrite
 }
 
 ///|
+/// Phantom access marker for write-one-to-clear registers: writing a 1 clears
+/// the matching bit, while writing a 0 leaves it unchanged, as on interrupt
+/// status registers.
 pub(all) enum Write1ToClear {
   Write1ToClear
 }
@@ -80,16 +93,20 @@ pub impl Default for Write1ToClear with fn default() {
 }
 
 ///|
+/// Capability implemented by access markers that allow reading a register.
 pub(open) trait CanRead {
   fn allow_read(Self) -> Bool
 }
 
 ///|
+/// Capability implemented by access markers that allow writing a register.
 pub(open) trait CanWrite {
   fn allow_write(Self) -> Bool
 }
 
 ///|
+/// Capability implemented by access markers that allow clearing bits with a
+/// write-one-to-clear transfer.
 pub(open) trait CanW1C {
   fn allow_w1c(Self) -> Bool
 }
@@ -132,11 +149,15 @@ pub struct Reg[Access] {
 }
 
 ///|
+/// Construct a phantom-typed handle to the 32-bit register at `addr`. The access
+/// marker is chosen by the type annotation and exists only at compile time.
 pub fn[Access : Default] Reg::at(addr : UInt64) -> Reg[Access] {
   { addr, access: Access::default(), }
 }
 
 ///|
+/// Read the register through `bus`; available only when the access marker
+/// implements `CanRead`.
 pub fn[Access : CanRead] Reg::read(
   self : Reg[Access],
   bus : &MmioBus,
@@ -146,6 +167,8 @@ pub fn[Access : CanRead] Reg::read(
 }
 
 ///|
+/// Write `val` to the register through `bus`; available only when the access
+/// marker implements `CanWrite`.
 pub fn[Access : CanWrite] Reg::write(
   self : Reg[Access],
   bus : &MmioBus,
@@ -156,6 +179,8 @@ pub fn[Access : CanWrite] Reg::write(
 }
 
 ///|
+/// Clear the bits set in `mask` through `bus`; available only when the access
+/// marker implements `CanW1C`.
 pub fn[Access : CanW1C] Reg::clear_bits(
   self : Reg[Access],
   bus : &MmioBus,
@@ -166,27 +191,33 @@ pub fn[Access : CanW1C] Reg::clear_bits(
 }
 
 ///|
+/// Packed 32-bit flag word. Combining flags with `|`, `&` and `^` stays inside
+/// the mask type, and `[bit]` tests one bit without exposing the raw integer.
 #derive(Eq, @debug.Debug)
 pub(all) struct BitFlags {
   bits : UInt32
 }
 
 ///|
+/// Wrap a raw 32-bit word as `BitFlags`.
 pub fn BitFlags::of(bits : UInt32) -> BitFlags {
   { bits, }
 }
 
 ///|
+/// Whether every bit set in `mask` is also set in `self`.
 pub fn BitFlags::has(self : BitFlags, mask : UInt32) -> Bool {
   (self.bits & mask) == mask
 }
 
 ///|
+/// Return a copy of these flags with every bit in `mask` set.
 pub fn BitFlags::with_set(self : BitFlags, mask : UInt32) -> BitFlags {
   { bits: self.bits | mask, }
 }
 
 ///|
+/// Return a copy of these flags with every bit in `mask` cleared.
 pub fn BitFlags::with_cleared(self : BitFlags, mask : UInt32) -> BitFlags {
   { bits: self.bits & mask.lnot(), }
 }
@@ -214,7 +245,7 @@ pub impl BitXOr for BitFlags with fn lxor(self, other) {
 }
 
 ///|
-/// Multi-bit field inside a 32-bit register.
+/// Multi-bit field at `offset` and `width` bits inside a 32-bit register.
 #derive(Eq, @debug.Debug)
 pub(all) struct Field {
   offset : Int32
@@ -222,11 +253,13 @@ pub(all) struct Field {
 }
 
 ///|
+/// Create a field descriptor for `width` bits starting at bit `offset`.
 pub fn Field::new(offset : Int32, width : Int32) -> Field {
   { offset, width, }
 }
 
 ///|
+/// The field's bits shifted into place, ready to mask a register word.
 pub fn Field::mask(self : Field) -> UInt32 {
   if self.width >= 32 {
     0xFFFF_FFFFU
@@ -238,18 +271,22 @@ pub fn Field::mask(self : Field) -> UInt32 {
 }
 
 ///|
+/// Extract the field from `raw`, shifted down to bit 0.
 pub fn Field::extract(self : Field, raw : UInt32) -> UInt32 {
   (raw & self.mask()) >> self.offset
 }
 
 ///|
+/// Return `raw` with the field replaced by `val`; bits outside the field are
+/// preserved.
 pub fn Field::insert(self : Field, raw : UInt32, val : UInt32) -> UInt32 {
   let m = self.mask()
   (raw & m.lnot()) | ((val << self.offset) & m)
 }
 
 ///|
-/// Spatially bounded MMIO peripheral block.
+/// Spatially bounded MMIO peripheral window starting at `base` and spanning
+/// `size` bytes. Offsets are checked against the window before any bus transfer.
 #derive(Eq, @debug.Debug)
 pub(all) struct BoundedRegion {
   base : UInt64
@@ -257,11 +294,14 @@ pub(all) struct BoundedRegion {
 }
 
 ///|
+/// Create a window of `size` bytes starting at `base`.
 pub fn BoundedRegion::new(base : UInt64, size : UInt64) -> BoundedRegion {
   { base, size, }
 }
 
 ///|
+/// Resolve `offset` for a transfer of `width` bytes: refuse an out-of-bounds
+/// offset with `OutOfBounds` and a misaligned one with `Unaligned`.
 pub fn BoundedRegion::check_offset(
   self : BoundedRegion,
   offset : UInt64,
@@ -278,7 +318,8 @@ pub fn BoundedRegion::check_offset(
 }
 
 ///|
-/// Assert `offset` is aligned and in-bounds for `width`, capturing caller `SourceLoc`.
+/// Assert `offset` is aligned and in-bounds for `width`, capturing the caller's
+/// source location so a violation aborts with the offending call site.
 #callsite(autofill(loc))
 pub fn BoundedRegion::require_offset(
   self : BoundedRegion,
