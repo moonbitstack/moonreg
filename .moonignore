@@ -7,3 +7,5 @@ target/
 
 # Examples are read in the repository and run in CI; they do not ship.
 src/examples/
+# Browser demo glue; compiled to docs/engine/moonreg.js by the Docs workflow.
+src/examples/browser/
