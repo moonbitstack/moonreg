@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-title-en="Register bench — moonreg" data-title-zh="寄存器实验台 — moonreg">Register bench — moonreg</title>
+<meta name="description" content="Interactive register bench: bit fields, phantom access permissions, deterministic SimBus trace and CMSIS-SVD bitmap mapping, compiled from MoonBit.">
+<meta name="theme-color" content="#0d1412" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f4e8" media="(prefers-color-scheme: light)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="assets/boot.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e7b451' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M13 52 C13 40 15.5 28.5 21.5 19.5 C27.5 10.5 41 8.2 49.5 15.2 C58 22.2 57 36 47.5 40.6 C40 44.2 33 41.6 28.2 37.2 C35.4 43.6 42.5 49.2 50 54.5'/%3E%3C/g%3E%3Ccircle cx='13' cy='52' r='5' fill='%23070a09' stroke='%23e7b451' stroke-width='3'/%3E%3Ccircle cx='50' cy='54.5' r='5' fill='%23070a09' stroke='%23e7b451' stroke-width='3'/%3E%3C/svg%3E">
+<script src="assets/site.js" defer></script>
+<script src="assets/demo.js" defer></script>
+<!-- snippet alias: "moonbitstack/moonreg" @moonreg -->
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="board-head">
+  <div class="head-rail">
+    <a class="brand" href="./" data-aria-en="moonreg home" data-aria-zh="moonreg 主页">
+      <img class="brand-logo" src="assets/logo.svg" width="46" height="46" alt="">
+      <span class="brand-word">moonreg</span>
+      <span class="brand-ref">REV <!-- version -->0.1.2<!-- /version --></span>
+    </a>
+    <nav class="board-nav" aria-label="Site" data-aria-en="Site" data-aria-zh="站点导航">
+      <a class="finger" href="./"><span data-l="en">Home</span><span data-l="zh">主页</span></a>
+      <a class="finger" href="guide.html"><span data-l="en">Guide</span><span data-l="zh">指南</span></a>
+      <a class="finger" href="api.html"><span data-l="en">API</span><span data-l="zh">API</span></a>
+      <a class="finger" href="demo.html" aria-current="page"><span data-l="en">Bench</span><span data-l="zh">实验台</span></a>
+      <a class="finger gh" href="https://github.com/moonbitstack/moonreg" data-aria-en="Source on GitHub" data-aria-zh="GitHub 源码" data-title-en="Source on GitHub" data-title-zh="GitHub 源码"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.74.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
+    </nav>
+    <div class="board-tools">
+      <div class="jumper" role="group" aria-label="Theme" data-aria-en="Theme" data-aria-zh="主题">
+        <button type="button" data-theme-mode="system" aria-pressed="false" data-title-en="Follow the system appearance" data-title-zh="跟随系统外观">SYS</button>
+        <button type="button" data-theme-mode="light" aria-pressed="false" data-title-en="White solder mask, copper traces" data-title-zh="白阻焊，沉铜走线">LIGHT</button>
+        <button type="button" data-theme-mode="dark" aria-pressed="false" data-title-en="Black solder mask, ENIG gold pads" data-title-zh="黑阻焊，沉金焊盘">DARK</button>
+        <button type="button" data-theme-mode="scheduled" aria-pressed="false" data-title-en="Light 07:00–19:00 in the selected time zone" data-title-zh="所选时区 07:00–19:00 为浅色">SCHED</button>
+      </div>
+      <div class="jumper" role="group" aria-label="Language" data-aria-en="Language" data-aria-zh="语言">
+        <button type="button" class="lang-btn" data-lang-set="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang-set="zh" aria-pressed="false">中文</button>
+      </div>
+      <div class="tz-wrap">
+        <button class="tz-toggle" type="button" aria-expanded="false" aria-haspopup="listbox" data-aria-en="Choose time zone" data-aria-zh="选择时区" data-title-en="Time zone used by the scheduled theme" data-title-zh="定时主题使用的时区">
+          <span class="via"></span><span data-tz-label>UTC</span>
+        </button>
+        <div class="tz-pop" hidden>
+          <div class="tz-pop-head"><span data-l="en">IANA time zone</span><span data-l="zh">IANA 时区</span><span>07:00–19:00</span></div>
+          <input class="tz-filter" type="search" autocomplete="off" spellcheck="false" placeholder="Filter zones…" data-ph-en="Filter zones…" data-ph-zh="筛选时区…" aria-label="Filter time zones" data-aria-en="Filter time zones" data-aria-zh="筛选时区">
+          <ul class="tz-list scroll" role="listbox" aria-label="Time zones" data-aria-en="Time zones" data-aria-zh="时区列表"></ul>
+          <p class="tz-pop-note" data-schedule-note>Zone UTC · light 07:00–19:00</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="head-rule" aria-hidden="true"></div>
+</header>
+<main class="page-main" id="main">
+  <div class="wrap">
+    <section class="bench-intro">
+      <div>
+        <p class="eyebrow" data-l="en">Interactive · compiled to JavaScript</p><p class="eyebrow" data-l="zh">交互演示 · 编译为 JavaScript</p>
+        <h1><span data-l="en">Register bench</span><span data-l="zh">寄存器实验台</span></h1>
+        <p data-l="en">An embedded CMSIS-SVD description is parsed by <code>parse_svd</code>, which builds the register tabs and bit map below. Every toggle, field insert, write, read, probe and trace line runs through the MoonBit library compiled into <code>docs/engine/moonreg.js</code>.</p><p data-l="zh">页面内嵌一份 CMSIS-SVD 描述并由 <code>parse_svd</code> 解析，生成下方的寄存器页签与位图。每个位切换、位域写入、读写、偏移探测和轨迹行，都经过编译到 <code>docs/engine/moonreg.js</code> 的 MoonBit 库计算。</p>
+      </div>
+      <div class="silk"><span class="via"></span> <span id="engine-lamp">engine loading</span></div>
+    </section>
+    <div class="engine-banner" id="engine-banner" role="alert">
+      <span data-l="en">The engine bundle <code>docs/engine/moonreg.js</code> is missing. From the repository root run <code>moon build --target js --release src/examples/browser</code> and copy <code>_build/js/release/build/examples/browser/browser.js</code> to <code>docs/engine/moonreg.js</code>, then reload.</span>
+      <span data-l="zh">缺少引擎产物 <code>docs/engine/moonreg.js</code>。请在仓库根目录运行 <code>moon build --target js --release src/examples/browser</code>，再把 <code>_build/js/release/build/examples/browser/browser.js</code> 复制为 <code>docs/engine/moonreg.js</code> 后刷新页面。</span>
+    </div>
+
+    <section class="bench" aria-label="Register bench">
+      <aside class="bench-col">
+        <div class="panel panel-quiet side-panel">
+          <p class="side-title"><span data-l="en">Registers from SVD</span><span data-l="zh">来自 SVD 的寄存器</span></p>
+          <p class="small dim" data-l="en">Pick a register. The badge shows the access marker the PAC generator assigns to its SVD access kind.</p><p class="small dim" data-l="zh">选择一个寄存器；标记显示 PAC 生成器按其 SVD 访问类型分配的访问标记。</p>
+          <div class="reg-list" id="reg-list" role="tablist" aria-label="Registers" data-aria-en="Registers" data-aria-zh="寄存器列表"></div>
+        </div>
+      </aside>
+
+      <div class="bench-col bench-main">
+        <div class="panel workbench">
+          <div class="workbench-head">
+            <h2 id="reg-title">UART0_CTRL</h2>
+            <div class="meta"><span id="reg-addr">0x40000000 · offset 0x00</span><span class="acc-badge acc-rw" id="reg-sem">RW</span><span id="reg-width">32-bit</span></div>
+          </div>
+          <div id="word-banks"></div>
+          <div class="bit-legend" id="bit-legend"></div>
+          <div class="readout-row">
+            <div class="readout"><small data-l="en">Current value</small><small data-l="zh">当前值</small><span id="readout-value">—</span></div>
+            <input class="input-pad" id="write-input" value="0x00000000" spellcheck="false" autocomplete="off" aria-label="Value to write" data-aria-en="Value to write" data-aria-zh="写入值">
+            <button class="pad-btn slim" id="btn-write" type="button"><span data-l="en">Write</span><span data-l="zh">写入</span></button>
+            <button class="pad-btn slim alt" id="btn-read" type="button"><span data-l="en">Read</span><span data-l="zh">读取</span></button>
+            <button class="pad-btn slim alt" id="btn-reset" type="button"><span data-l="en">Reset bus</span><span data-l="zh">复位总线</span></button>
+          </div>
+          <div class="msg-bar" id="msg-bar" role="status" aria-live="polite">Waiting for the engine…</div>
+        </div>
+
+        <div class="panel bench-card">
+          <h3><span data-l="en">Bit fields</span><span data-l="zh">位域</span></h3>
+          <p data-l="en">Enter a value for one named field and apply it. The engine inserts the field with <code>Field::insert</code>, re-reads the word and writes it through the register's access marker; read-only registers answer with a compile-time refusal.</p><p data-l="zh">输入某个命名位域的值并应用。引擎用 <code>Field::insert</code> 插入位域、回读整字，再经寄存器的访问标记写入；只读寄存器会返回编译期拒绝。</p>
+          <div class="field-editor" id="field-editor"></div>
+        </div>
+      </div>
+
+      <aside class="bench-col side">
+        <div class="panel panel-quiet side-panel">
+          <p class="side-title"><span data-l="en">Bus trace</span><span data-l="zh">总线轨迹</span> · <span id="trace-count">0 transfers</span></p>
+          <ol class="trace-scroll scroll" id="trace-list"><li class="trace-empty">waiting for the engine</li></ol>
+        </div>
+        <div class="panel panel-quiet side-panel">
+          <p class="side-title"><span data-l="en">Offset probe &amp; raw bus</span><span data-l="zh">偏移探测与裸总线</span></p>
+          <p class="small dim" data-l="en">Typed calls check the 64-byte window and alignment. Raw <code>MmioBus</code> calls bypass <code>Reg</code> and meet the SimBus read-only / W1C guards instead.</p><p class="small dim" data-l="zh">类型化调用检查 64 字节窗口与对齐；裸 <code>MmioBus</code> 调用绕过 <code>Reg</code>，直接遇到 SimBus 的只读 / W1C 守卫。</p>
+          <div class="probe-presets" aria-label="Probe presets">
+            <button type="button" data-probe-offset="0x40">0x40 OOB</button>
+            <button type="button" data-probe-offset="0x02">0x02 unaligned</button>
+            <button type="button" data-probe-offset="0x04" data-probe-value="0x00000000">0x04 RO</button>
+            <button type="button" data-probe-offset="0x0C" data-probe-value="0x00000001">0x0C W1C</button>
+          </div>
+          <div class="probe-form">
+            <label><span data-l="en">Offset (hex)</span><span data-l="zh">偏移（十六进制）</span><input id="probe-offset" value="0x40" spellcheck="false" autocomplete="off"></label>
+            <label><span data-l="en">Value (hex)</span><span data-l="zh">数值（十六进制）</span><input id="probe-value" value="0x00000001" spellcheck="false" autocomplete="off"></label>
+            <div class="probe-actions">
+              <button class="pad-btn slim" id="probe-read" type="button">Reg read</button>
+              <button class="pad-btn slim" id="probe-write" type="button">Reg write</button>
+              <button class="pad-btn slim alt" id="raw-read" type="button">Raw read</button>
+              <button class="pad-btn slim alt" id="raw-write" type="button">Raw write</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="bench-lower">
+      <div class="panel bench-card">
+        <h3><span data-l="en">BitFlags workbench</span><span data-l="zh">BitFlags 操作台</span></h3>
+        <p data-l="en">Two 32-bit operands in, six results out. Every cell and value is computed by <code>BitFlags</code> in the compiled library.</p><p data-l="zh">输入两个 32 位操作数，输出六个结果；每个位格与数值都由已编译库中的 <code>BitFlags</code> 计算。</p>
+        <div class="bf-form">
+          <label>A <input id="bf-a" value="0x000000F0" spellcheck="false" autocomplete="off"></label>
+          <label>B <input id="bf-b" value="0x00000030" spellcheck="false" autocomplete="off"></label>
+        </div>
+        <div class="msg-bar refused" id="bf-error" hidden></div>
+        <div class="bf-rows" id="bf-rows"></div>
+        <div class="bf-results" id="bf-results"></div>
+      </div>
+
+      <div class="panel bench-card">
+        <h3><span data-l="en">CMSIS-SVD map → generated PAC</span><span data-l="zh">CMSIS-SVD 映射 → 生成的 PAC</span></h3>
+        <p data-l="en">The tabs and bit ranges above come from this embedded SVD description; the code below is <code>generate_pac</code> output for the same parsed device.</p><p data-l="zh">上方的页签与位范围来自页面内嵌的 SVD 描述；下方代码是 <code>generate_pac</code> 对同一解析结果生成的输出。</p>
+        <p class="silk" id="svd-meta">—</p>
+        <div class="spec-table-wrap scroll">
+          <table class="svd-table">
+            <thead><tr><th>Register</th><th>Offset</th><th>Access</th><th>Width</th><th>Fields</th></tr></thead>
+            <tbody id="svd-table-body"></tbody>
+          </table>
+        </div>
+        <div class="pac-box">
+          <div class="code-bar"><span>generated PAC</span><button class="copy" type="button">copy</button></div>
+          <pre class="scroll"><code id="pac-code"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="callout">
+        <p data-l="en">This page does not re-implement any register logic in JavaScript. <code>assets/demo.js</code> only renders snapshots returned by <code>demo_describe</code>, <code>demo_reset</code>, <code>demo_toggle</code>, <code>demo_field</code>, <code>demo_write</code>, <code>demo_read</code>, <code>demo_raw</code>, <code>demo_probe_read</code>, <code>demo_probe_write</code> and <code>demo_bitflags</code> from the compiled MoonBit glue in <code>src/examples/browser/</code>.</p><p data-l="zh">本页面没有用 JavaScript 重写任何寄存器逻辑。<code>assets/demo.js</code> 只负责显示由 <code>src/examples/browser/</code> 编译出的 MoonBit 胶水函数返回的快照：<code>demo_describe</code>、<code>demo_reset</code>、<code>demo_toggle</code>、<code>demo_field</code>、<code>demo_write</code>、<code>demo_read</code>、<code>demo_raw</code>、<code>demo_probe_read</code>、<code>demo_probe_write</code> 与 <code>demo_bitflags</code>。</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="board-foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <img src="assets/logo.svg" width="40" height="40" alt="">
+      <div>
+        <b>moonreg</b>
+        <p data-l="en">Memory-mapped registers, bit fields and SVD peripheral maps for MoonBit.</p>
+        <p data-l="zh">面向 MoonBit 的内存映射寄存器、位域与 SVD 外设映射。</p>
+      </div>
+    </div>
+    <div class="foot-col">
+      <h4 data-l="en">Board map</h4>
+      <h4 data-l="zh">站点地图</h4>
+      <a href="./"><span data-l="en">Home</span><span data-l="zh">主页</span></a>
+      <a href="guide.html"><span data-l="en">Guide</span><span data-l="zh">指南</span></a>
+      <a href="api.html"><span data-l="en">API reference</span><span data-l="zh">API 参考</span></a>
+      <a href="demo.html"><span data-l="en">Register bench</span><span data-l="zh">寄存器实验台</span></a>
+    </div>
+    <div class="foot-col">
+      <h4 data-l="en">Repository</h4>
+      <h4 data-l="zh">代码仓库</h4>
+      <a class="gh-link" href="https://github.com/moonbitstack/moonreg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.74.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub · moonbitstack/moonreg</span></a>
+      <a href="https://mooncakes.io/docs/moonbitstack/moonreg">mooncakes.io</a>
+      <a href="https://github.com/moonbitstack/moonreg/blob/master/LICENSE">Apache-2.0</a>
+    </div>
+  </div>
+  <div class="wrap foot-legal">
+    <span>moonreg · REV <!-- version -->0.1.2<!-- /version --> · Apache-2.0</span>
+    <span>wasm · wasm-gc · js · native</span>
+  </div>
+</footer>
+</body>
+</html>

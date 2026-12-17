@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-title-en="Guide — moonreg" data-title-zh="指南 — moonreg">Guide — moonreg</title>
+<meta name="description" content="A progressive guide to moonreg: SimBus registers, bit fields, phantom access markers, bounded regions, SVD parsing and PAC generation.">
+<meta name="theme-color" content="#0d1412" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f4e8" media="(prefers-color-scheme: light)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="assets/boot.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e7b451' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M13 52 C13 40 15.5 28.5 21.5 19.5 C27.5 10.5 41 8.2 49.5 15.2 C58 22.2 57 36 47.5 40.6 C40 44.2 33 41.6 28.2 37.2 C35.4 43.6 42.5 49.2 50 54.5'/%3E%3C/g%3E%3Ccircle cx='13' cy='52' r='5' fill='%23070a09' stroke='%23e7b451' stroke-width='3'/%3E%3Ccircle cx='50' cy='54.5' r='5' fill='%23070a09' stroke='%23e7b451' stroke-width='3'/%3E%3C/svg%3E">
+<script src="assets/site.js" defer></script>
+
+<!-- snippet alias: "moonbitstack/moonreg" @moonreg -->
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="board-head">
+  <div class="head-rail">
+    <a class="brand" href="./" data-aria-en="moonreg home" data-aria-zh="moonreg 主页">
+      <img class="brand-logo" src="assets/logo.svg" width="46" height="46" alt="">
+      <span class="brand-word">moonreg</span>
+      <span class="brand-ref">REV <!-- version -->0.1.2<!-- /version --></span>
+    </a>
+    <nav class="board-nav" aria-label="Site" data-aria-en="Site" data-aria-zh="站点导航">
+      <a class="finger" href="./"><span data-l="en">Home</span><span data-l="zh">主页</span></a>
+      <a class="finger" href="guide.html" aria-current="page"><span data-l="en">Guide</span><span data-l="zh">指南</span></a>
+      <a class="finger" href="api.html"><span data-l="en">API</span><span data-l="zh">API</span></a>
+      <a class="finger" href="demo.html"><span data-l="en">Bench</span><span data-l="zh">实验台</span></a>
+      <a class="finger gh" href="https://github.com/moonbitstack/moonreg" data-aria-en="Source on GitHub" data-aria-zh="GitHub 源码" data-title-en="Source on GitHub" data-title-zh="GitHub 源码"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.74.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
+    </nav>
+    <div class="board-tools">
+      <div class="jumper" role="group" aria-label="Theme" data-aria-en="Theme" data-aria-zh="主题">
+        <button type="button" data-theme-mode="system" aria-pressed="false" data-title-en="Follow the system appearance" data-title-zh="跟随系统外观">SYS</button>
+        <button type="button" data-theme-mode="light" aria-pressed="false" data-title-en="White solder mask, copper traces" data-title-zh="白阻焊，沉铜走线">LIGHT</button>
+        <button type="button" data-theme-mode="dark" aria-pressed="false" data-title-en="Black solder mask, ENIG gold pads" data-title-zh="黑阻焊，沉金焊盘">DARK</button>
+        <button type="button" data-theme-mode="scheduled" aria-pressed="false" data-title-en="Light 07:00–19:00 in the selected time zone" data-title-zh="所选时区 07:00–19:00 为浅色">SCHED</button>
+      </div>
+      <div class="jumper" role="group" aria-label="Language" data-aria-en="Language" data-aria-zh="语言">
+        <button type="button" class="lang-btn" data-lang-set="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang-set="zh" aria-pressed="false">中文</button>
+      </div>
+      <div class="tz-wrap">
+        <button class="tz-toggle" type="button" aria-expanded="false" aria-haspopup="listbox" data-aria-en="Choose time zone" data-aria-zh="选择时区" data-title-en="Time zone used by the scheduled theme" data-title-zh="定时主题使用的时区">
+          <span class="via"></span><span data-tz-label>UTC</span>
+        </button>
+        <div class="tz-pop" hidden>
+          <div class="tz-pop-head"><span data-l="en">IANA time zone</span><span data-l="zh">IANA 时区</span><span>07:00–19:00</span></div>
+          <input class="tz-filter" type="search" autocomplete="off" spellcheck="false" placeholder="Filter zones…" data-ph-en="Filter zones…" data-ph-zh="筛选时区…" aria-label="Filter time zones" data-aria-en="Filter time zones" data-aria-zh="筛选时区">
+          <ul class="tz-list scroll" role="listbox" aria-label="Time zones" data-aria-en="Time zones" data-aria-zh="时区列表"></ul>
+          <p class="tz-pop-note" data-schedule-note>Zone UTC · light 07:00–19:00</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="head-rule" aria-hidden="true"></div>
+</header>
+<main class="page-main" id="main">
+  <div class="wrap">
+    <div class="guide-layout">
+      <aside class="toc" aria-label="Guide chapters" data-aria-en="Guide chapters" data-aria-zh="指南章节">
+        <p class="toc-title"><span data-l="en">Assembly steps</span><span data-l="zh">装配步骤</span></p>
+        <ol>
+          <li><a href="#install"><span class="via"></span><span>01 · <span data-l="en">Power the bus</span><span data-l="zh">给总线上电</span></span></a></li>
+          <li><a href="#fields"><span class="via"></span><span>02 · <span data-l="en">Fields and flags</span><span data-l="zh">位域与标志</span></span></a></li>
+          <li><a href="#access"><span class="via"></span><span>03 · <span data-l="en">Access markers</span><span data-l="zh">访问标记</span></span></a></li>
+          <li><a href="#bounds"><span class="via"></span><span>04 · <span data-l="en">Bounds and refusal</span><span data-l="zh">边界与拒绝</span></span></a></li>
+          <li><a href="#simbus"><span class="via"></span><span>05 · <span data-l="en">SimBus behaviour</span><span data-l="zh">SimBus 行为</span></span></a></li>
+          <li><a href="#svd"><span class="via"></span><span>06 · <span data-l="en">SVD to PAC</span><span data-l="zh">SVD 到 PAC</span></span></a></li>
+          <li><a href="#layout"><span class="via"></span><span>07 · <span data-l="en">Layout check</span><span data-l="zh">布局检查</span></span></a></li>
+        </ol>
+      </aside>
+      <div class="chapters">
+        <p class="eyebrow" data-l="en">Guide · from first register to generated PAC</p><p class="eyebrow" data-l="zh">指南 · 从第一个寄存器到生成 PAC</p>
+
+        <section class="chapter" id="install">
+  <div class="chapter-head"><span class="chapter-num">01</span><h2><span data-l="en">Power the bus</span><span data-l="zh">给总线上电</span></h2></div>
+  
+          <p data-l="en">Add the module, create a bounded <code>SimBus</code>, and open a register handle with the access marker that matches the hardware.</p><p data-l="zh">引入模块，创建一个带边界的 <code>SimBus</code>，再用与硬件匹配的访问标记打开寄存器句柄。</p>
+          <div class="code-inset"><div class="code-panel"><div class="code-bar"><span class="dot-row"><i></i><i></i><i></i></span><span>shell</span><button class="copy" type="button">copy</button></div><pre data-lang="sh"><code>moon add moonbitstack/moonreg</code></pre></div></div>
+          <div class="step-grid">
+            <div class="code-panel"><div class="code-bar"><span class="dot-row"><i></i><i></i><i></i></span><span>moonbit · guide 01</span><button class="copy" type="button">copy</button></div><pre data-lang="mbt"><code>test &quot;guide 01 bus&quot; {
+  let bus = @moonreg.SimBus::new(0x4000_0000UL, 0x40UL)
+  bus.seed_u32(0x00UL, 0x0000_0010U)
+  let ctrl : @moonreg.Reg[@moonreg.ReadWrite] = @moonreg.Reg::at(0x4000_0000UL)
+  ctrl.write(bus, 0x0000_0051U)
+  println(ctrl.read(bus))
+  println(bus.trace.length())
+}</code></pre></div>
+            <div class="out-panel"><div class="code-bar"><span>output · guide 01</span><span class="silk">stdout</span></div><div class="out-body"><div>81</div><div>2</div></div><div class="out-note">observed output</div></div>
+          </div>
+          <p data-l="en">The write stores <code>0x51</code> and the read returns it as decimal 81. Two transfers are in the trace: one write, one read. <code>SimBus</code> checks the window and alignment before touching its sparse word map.</p><p data-l="zh">写入保存 <code>0x51</code>，读取返回十进制 81；轨迹里有两次传输：一次写、一次读。<code>SimBus</code> 在触碰稀疏字表之前先检查窗口与对齐。</p>
+        
+</section>
+
+        <section class="chapter" id="fields">
+  <div class="chapter-head"><span class="chapter-num">02</span><h2><span data-l="en">Fields and flags</span><span data-l="zh">位域与标志</span></h2></div>
+  
+          <p data-l="en">A <code>Field</code> owns the shift and mask for one bit range. <code>BitFlags</code> does the same for a whole 32-bit word.</p><p data-l="zh"><code>Field</code> 负责一个位区间的移位与掩码；<code>BitFlags</code> 对整字做同样的事。</p>
+          <div class="step-grid">
+            <div class="code-panel"><div class="code-bar"><span class="dot-row"><i></i><i></i><i></i></span><span>moonbit · guide 02</span><button class="copy" type="button">copy</button></div><pre data-lang="mbt"><code>test &quot;guide 02 fields&quot; {
+  let mode = @moonreg.Field::new(4, 3)
+  let raw = 0x1234_0000U
+  let next = mode.insert(raw, 5U)
+  println(mode.mask().to_string(radix=16))
+  println(next.to_string(radix=16))
+  println(mode.extract(next))
+  let flags = @moonreg.BitFlags::of(0b0100_0000U)
+  println((flags | @moonreg.BitFlags::of(0b0000_0011U)).bits.to_string(radix=16))
+  println(flags.has(0x40U))
+  println(flags[6])
+}</code></pre></div>
+            <div class="out-panel"><div class="code-bar"><span>output · guide 02</span><span class="silk">stdout</span></div><div class="out-body"><div>70</div><div>12340050</div><div>5</div><div>43</div><div>true</div><div>true</div></div><div class="out-note">observed output</div></div>
+          </div>
+          <p data-l="en"><code>mask</code> is <code>0x70</code>; inserting 5 into bits 6:4 changes <code>0x12340000</code> to <code>0x12340050</code>, and extracting returns 5. The two flags combine to <code>0x43</code>, <code>has(0x40)</code> is true, and bit 6 is set.</p><p data-l="zh"><code>mask</code> 为 <code>0x70</code>；把 5 写入 6:4 位，使 <code>0x12340000</code> 变为 <code>0x12340050</code>，再提取得到 5。两个标志合并为 <code>0x43</code>，<code>has(0x40)</code> 为真，第 6 位为 1。</p>
+          <div class="spec-table-wrap scroll">
+            <table class="spec-table">
+              <thead><tr><th>Call</th><th data-l="en">What it answers</th><th data-l="zh">返回什么</th></tr></thead>
+              <tbody>
+                <tr><td><code>Field::mask</code></td><td data-l="en">Bits shifted into place, ready to AND a register.</td><td data-l="zh">已移到目标位置的掩码，可直接与寄存器相与。</td></tr>
+                <tr><td><code>Field::extract</code></td><td data-l="en">Field value shifted down to bit 0.</td><td data-l="zh">右移到第 0 位的位域值。</td></tr>
+                <tr><td><code>Field::insert</code></td><td data-l="en">New word with the field replaced and all other bits kept.</td><td data-l="zh">替换该位域、保留其它位的新字。</td></tr>
+                <tr><td><code>BitFlags::with_set</code> / <code>with_cleared</code></td><td data-l="en">Copy of the flags with the mask forced on or off.</td><td data-l="zh">将掩码对应位置 1 或清 0 的标志副本。</td></tr>
+                <tr><td><code>flags[bit]</code></td><td data-l="en">One indexed bit, false outside 0..31.</td><td data-l="zh">下标读取单个位，超出 0..31 返回 false。</td></tr>
+              </tbody>
+            </table>
+          </div>
+        
+</section>
+
+        <section class="chapter" id="access">
+  <div class="chapter-head"><span class="chapter-num">03</span><h2><span data-l="en">Access markers</span><span data-l="zh">访问标记</span></h2></div>
+  
+          <p data-l="en">The access marker is a phantom type parameter. <code>ReadOnly</code> only implements <code>CanRead</code>; <code>WriteOnly</code> only <code>CanWrite</code>; <code>Write1ToClear</code> adds <code>CanW1C</code>. Calling a method the marker does not support is a compile error, not a runtime check.</p><p data-l="zh">访问标记是幻影类型参数：<code>ReadOnly</code> 只实现 <code>CanRead</code>，<code>WriteOnly</code> 只实现 <code>CanWrite</code>，<code>Write1ToClear</code> 额外实现 <code>CanW1C</code>。调用标记不支持的方法会在编译期报错，而不是运行时检查。</p>
+          <div class="step-grid">
+            <div class="code-panel"><div class="code-bar"><span class="dot-row"><i></i><i></i><i></i></span><span>moonbit · guide 03</span><button class="copy" type="button">copy</button></div><pre data-lang="mbt"><code>test &quot;guide 03 access&quot; {
+  let bus = @moonreg.SimBus::new(0x4000_0000UL, 0x20UL)
+  bus.seed_u32(0x04UL, 0x0000_0080U)
+  let status : @moonreg.Reg[@moonreg.ReadOnly] = @moonreg.Reg::at(0x4000_0004UL)
+  println(status.read(bus))
+  let irq : @moonreg.Reg[@moonreg.Write1ToClear] = @moonreg.Reg::at(0x4000_000CUL)
+  bus.mark_w1c(0x0CUL)
+  bus.seed_u32(0x0CUL, 0x0000_0005U)
+  irq.clear_bits(bus, 0x1U)
+  println(irq.read(bus))
+}</code></pre></div>
+            <div class="out-panel"><div class="code-bar"><span>output · guide 03</span><span class="silk">stdout</span></div><div class="out-body"><div>128</div><div>4</div></div><div class="out-note">observed output</div></div>
+          </div>
+          <p data-l="en">The status register reads <code>0x80</code> (128). The interrupt register starts at <code>0x5</code>; <code>clear_bits(bus, 1)</code> clears only bit 0, leaving 4.</p><p data-l="zh">状态寄存器读出 <code>0x80</code>（128）。中断寄存器初值为 <code>0x5</code>，<code>clear_bits(bus, 1)</code> 只清除第 0 位，剩下 4。</p>
+          <div class="callout alert">
+            <p data-l="en"><strong>This does not compile.</strong> A <code>Reg[ReadOnly]</code> handle has no <code>write</code> method, so the write below is rejected before any bus transfer exists.</p><p data-l="zh"><strong>这段代码无法编译。</strong><code>Reg[ReadOnly]</code> 句柄没有 <code>write</code> 方法，因此下面这行在产生任何总线传输之前就被拒绝。</p>
+            <pre data-lang="mbt" data-nocheck><code>let status : @moonreg.Reg[@moonreg.ReadOnly] = @moonreg.Reg::at(0x4000_0004UL)
+status.write(bus, 0U)
+// error: Reg[ReadOnly] has no write method
+// (Reg::write requires Access : CanWrite)</code></pre>
+          </div>
+        
+</section>
+
+        <section class="chapter" id="bounds">
+  <div class="chapter-head"><span class="chapter-num">04</span><h2><span data-l="en">Bounds and refusal</span><span data-l="zh">边界与拒绝</span></h2></div>
+  
+          <p data-l="en">Offsets are resolved inside a <code>BoundedRegion</code>. An access past the end returns <code>OutOfBounds</code>; a misaligned width returns <code>Unaligned</code>. Both errors carry the values that caused the refusal.</p><p data-l="zh">偏移在 <code>BoundedRegion</code> 内解析：越过末尾返回 <code>OutOfBounds</code>，宽度未对齐返回 <code>Unaligned</code>；错误携带触发拒绝的数值。</p>
+          <div class="step-grid">
+            <div class="code-panel"><div class="code-bar"><span class="dot-row"><i></i><i></i><i></i></span><span>moonbit · guide 04</span><button class="copy" type="button">copy</button></div><pre data-lang="mbt"><code>test &quot;guide 04 bounds&quot; {
+  let bus = @moonreg.SimBus::new(0x4000_0000UL, 0x10UL)
+  let oob : @moonreg.Reg[@moonreg.ReadWrite] = @moonreg.Reg::at(0x4000_0010UL)
+  let res : Result[UInt32, @moonreg.Refused] = Ok(oob.read(bus)) catch { e =&gt; Err(e) }
+  match res {
+    Err(OutOfBounds(offset~, width~, size~)) =&gt; {
+      println(&quot;refused: offset=\{offset} width=\{width} size=\{size}&quot;)
+    }
+    _ =&gt; println(&quot;unexpected&quot;)
+  }
+  let region = @moonreg.BoundedRegion::new(0x4000_0000UL, 0x10UL)
+  let bad : Result[UInt64, @moonreg.Refused] = Ok(region.check_offset(0x2UL, 4)) catch { e =&gt; Err(e) }
+  match bad {
+    Err(Unaligned(offset~, align~)) =&gt; println(&quot;refused: offset=\{offset} align=\{align}&quot;)
+    _ =&gt; println(&quot;unexpected&quot;)
+  }
+}</code></pre></div>
+            <div class="out-panel"><div class="code-bar"><span>output · guide 04</span><span class="silk">stdout</span></div><div class="out-body"><div>refused: offset=16 width=4 size=16</div><div>refused: offset=2 align=4</div></div><div class="out-note">observed output</div></div>
+          </div>
+          <p data-l="en">The first register starts exactly at the end of a 16-byte window, so offset 16 with width 4 is out of bounds. Offset 2 with width 4 is not 4-byte aligned. No transfer is recorded for either attempt.</p><p data-l="zh">第一个寄存器恰好落在 16 字节窗口的末尾之外，因此偏移 16、宽度 4 越界；偏移 2、宽度 4 不满足 4 字节对齐。两次尝试都不会写入传输轨迹。</p>
+        
+</section>
+
+        <section class="chapter" id="simbus">
+  <div class="chapter-head"><span class="chapter-num">05</span><h2><span data-l="en">SimBus behaviour</span><span data-l="zh">SimBus 行为</span></h2></div>
+  
+          <p data-l="en"><code>SimBus</code> can mark words as write-one-to-clear or read-only. W1C writes clear the bits that are 1 in the written value; read-only words ignore writes while still recording them in the trace.</p><p data-l="zh"><code>SimBus</code> 可以把字标记为写一清零或只读。W1C 写入会清除写入值中为 1 的位；只读字忽略写入，但仍在轨迹里记录这次传输。</p>
+          <div class="step-grid">
+            <div class="code-panel"><div class="code-bar"><span class="dot-row"><i></i><i></i><i></i></span><span>moonbit · guide 05</span><button class="copy" type="button">copy</button></div><pre data-lang="mbt"><code>test &quot;guide 05 simbus&quot; {
+  let bus = @moonreg.SimBus::new(0x4000_0000UL, 0x20UL)
+  bus.seed_u32(0x00UL, 0x0000_000FU)
+  bus.mark_w1c(0x00UL)
+  let irq : @moonreg.Reg[@moonreg.Write1ToClear] = @moonreg.Reg::at(0x4000_0000UL)
+  irq.clear_bits(bus, 0x5U)
+  println(irq.read(bus))
+  let iface : &amp;@moonreg.MmioBus = bus
+  iface.write_u32(0x4000_0008UL, 0x1U)
+  bus.mark_ro(0x08UL)
+  iface.write_u32(0x4000_0008UL, 0x2U)
+  iface.write_u32(0x4000_0008UL, 0x3U)
+  println(iface.read_u32(0x4000_0008UL))
+}</code></pre></div>
+            <div class="out-panel"><div class="code-bar"><span>output · guide 05</span><span class="silk">stdout</span></div><div class="out-body"><div>10</div><div>1</div></div><div class="out-note">observed output</div></div>
+          </div>
+          <p data-l="en"><code>0x0F</code> cleared by <code>0x05</code> is <code>0x0A</code>, printed as 10. The word at offset 8 is written once before it is marked read-only; the two later writes are ignored, so the raw read returns 1.</p><p data-l="zh"><code>0x0F</code> 被 <code>0x05</code> 清零后为 <code>0x0A</code>，打印为 10。偏移 8 处的字在标记只读之前写入一次；之后两次写入被忽略，所以裸读返回 1。</p>
+          <div class="callout">
+            <p data-l="en">The typed handle is the first guard; <code>SimBus</code> markers are the second. A raw <code>MmioBus</code> call bypasses the type system but still meets the bus window, alignment and hardware guards.</p><p data-l="zh">类型化句柄是第一道守卫；<code>SimBus</code> 标记是第二道。裸 <code>MmioBus</code> 调用绕过类型系统，但仍受总线窗口、对齐与硬件守卫约束。</p>
+          </div>
+        
+</section>
+
+        <section class="chapter" id="svd">
+  <div class="chapter-head"><span class="chapter-num">06</span><h2><span data-l="en">SVD to PAC</span><span data-l="zh">SVD 到 PAC</span></h2></div>
+  
+          <p data-l="en">Give <code>parse_svd</code> a CMSIS-SVD description; it returns devices, peripherals, registers, access strings and bit fields. <code>generate_pac</code> turns that model into MoonBit source.</p><p data-l="zh">把 CMSIS-SVD 描述交给 <code>parse_svd</code>，得到设备、外设、寄存器、访问字符串和位域；<code>generate_pac</code> 再把这个模型转换为 MoonBit 源码。</p>
+          <div class="step-grid">
+            <div class="code-panel"><div class="code-bar"><span class="dot-row"><i></i><i></i><i></i></span><span>moonbit · guide 06</span><button class="copy" type="button">copy</button></div><pre data-lang="mbt"><code>test &quot;guide 06 svd&quot; {
+  let xml =
+    #|&lt;device&gt;
+    #|&lt;name&gt;GuideMCU&lt;/name&gt;
+    #|&lt;peripherals&gt;
+    #|&lt;peripheral&gt;
+    #|&lt;name&gt;UART0&lt;/name&gt;
+    #|&lt;baseAddress&gt;0x40000000&lt;/baseAddress&gt;
+    #|&lt;registers&gt;
+    #|&lt;register&gt;
+    #|&lt;name&gt;CTRL&lt;/name&gt;
+    #|&lt;addressOffset&gt;0x00&lt;/addressOffset&gt;
+    #|&lt;access&gt;read-write&lt;/access&gt;
+    #|&lt;fields&gt;
+    #|&lt;field&gt;&lt;name&gt;EN&lt;/name&gt;&lt;bitOffset&gt;0&lt;/bitOffset&gt;&lt;bitWidth&gt;1&lt;/bitWidth&gt;&lt;/field&gt;
+    #|&lt;/fields&gt;
+    #|&lt;/register&gt;
+    #|&lt;/registers&gt;
+    #|&lt;/peripheral&gt;
+    #|&lt;/peripherals&gt;
+    #|&lt;/device&gt;
+  let dev = @moonreg.parse_svd(xml)
+  println(dev.name)
+  println(dev.peripherals[0].registers[0].name)
+  let pac = @moonreg.generate_pac(dev)
+  println(pac.contains(&quot;pub fn UART0_CTRL() -&gt; @spec.Reg[@spec.ReadWrite]&quot;))
+  println(dev.peripherals[0].base_address.to_string(radix=16))
+}</code></pre></div>
+            <div class="out-panel"><div class="code-bar"><span>output · guide 06</span><span class="silk">stdout</span></div><div class="out-body"><div>GuideMCU</div><div>CTRL</div><div>true</div><div>40000000</div><div></div><div>// Generated PAC for GuideMCU by moonreg</div><div></div><div>///|</div><div>pub let UART0_BASE : UInt64 = 1073741824UL</div><div></div><div>///|</div><div>pub fn UART0_CTRL() -&gt; @spec.Reg[@spec.ReadWrite] {</div><div>  @spec.Reg::at(1073741824UL)</div><div>}</div><div></div><div>///|</div><div>pub let UART0_CTRL_EN : @spec.Field = @spec.Field::new(0, 1)</div></div><div class="out-note">observed output</div></div>
+          </div>
+          <p data-l="en">The parser takes the device name, peripheral base, register offset and access kind, and the field's bit offset and width. The generated PAC binds each register to its access marker and each field to a <code>Field</code> value.</p><p data-l="zh">解析器读取设备名、外设基址、寄存器偏移与访问类型，以及位域的起始位与宽度；生成的 PAC 把每个寄存器绑定到对应访问标记，把每个位域绑定到 <code>Field</code> 值。</p>
+          <div class="callout">
+            <p data-l="en">Malformed XML raises <code>Refused::SvdParse</code>. The <code>svdgen</code> command-line entry exposes the same parser through one required positional input path.</p><p data-l="zh">畸形 XML 会抛出 <code>Refused::SvdParse</code>；<code>svdgen</code> 命令行入口通过一个必需的路径参数暴露同一解析器。</p>
+          </div>
+        
+</section>
+
+        <section class="chapter" id="layout">
+  <div class="chapter-head"><span class="chapter-num">07</span><h2><span data-l="en">Layout check</span><span data-l="zh">布局检查</span></h2></div>
+  
+          <p data-l="en"><code>verify_layout_smt</code> checks that every slot fits the region and no two slots overlap. It returns a boolean for layouts that are decided; it raises <code>SmtRejected</code> when the solver request itself is refused.</p><p data-l="zh"><code>verify_layout_smt</code> 检查每个槽位都落在区域内且两两不重叠：可判定的布局返回布尔值，求解请求被拒绝时抛出 <code>SmtRejected</code>。</p>
+          <div class="step-grid">
+            <div class="code-panel"><div class="code-bar"><span class="dot-row"><i></i><i></i><i></i></span><span>moonbit · guide 07</span><button class="copy" type="button">copy</button></div><pre data-lang="mbt"><code>test &quot;guide 07 layout&quot; {
+  let ok = @moonreg.verify_layout_smt(
+    [(&quot;CTRL&quot;, 0L, 4L), (&quot;STATUS&quot;, 4L, 4L), (&quot;DATA&quot;, 8L, 4L)][:],
+    16L,
+  )
+  println(ok)
+  let overlap = @moonreg.verify_layout_smt(
+    [(&quot;A&quot;, 0L, 8L), (&quot;B&quot;, 4L, 4L)][:],
+    16L,
+  )
+  println(overlap)
+}</code></pre></div>
+            <div class="out-panel"><div class="code-bar"><span>output · guide 07</span><span class="silk">stdout</span></div><div class="out-body"><div>true</div><div>false</div></div><div class="out-note">observed output</div></div>
+          </div>
+          <p data-l="en">The three registers at 0, 4 and 8 fit in 16 bytes, so the answer is true. The eight-byte slot at 0 overlaps the four-byte slot at 4, so the answer is false.</p><p data-l="zh">位于 0、4、8 的三个寄存器能放进 16 字节，回答 true；偏移 0 的 8 字节槽位与偏移 4 的 4 字节槽位重叠，回答 false。</p>
+        
+</section>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="board-foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <img src="assets/logo.svg" width="40" height="40" alt="">
+      <div>
+        <b>moonreg</b>
+        <p data-l="en">Memory-mapped registers, bit fields and SVD peripheral maps for MoonBit.</p>
+        <p data-l="zh">面向 MoonBit 的内存映射寄存器、位域与 SVD 外设映射。</p>
+      </div>
+    </div>
+    <div class="foot-col">
+      <h4 data-l="en">Board map</h4>
+      <h4 data-l="zh">站点地图</h4>
+      <a href="./"><span data-l="en">Home</span><span data-l="zh">主页</span></a>
+      <a href="guide.html"><span data-l="en">Guide</span><span data-l="zh">指南</span></a>
+      <a href="api.html"><span data-l="en">API reference</span><span data-l="zh">API 参考</span></a>
+      <a href="demo.html"><span data-l="en">Register bench</span><span data-l="zh">寄存器实验台</span></a>
+    </div>
+    <div class="foot-col">
+      <h4 data-l="en">Repository</h4>
+      <h4 data-l="zh">代码仓库</h4>
+      <a class="gh-link" href="https://github.com/moonbitstack/moonreg"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.74.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub · moonbitstack/moonreg</span></a>
+      <a href="https://mooncakes.io/docs/moonbitstack/moonreg">mooncakes.io</a>
+      <a href="https://github.com/moonbitstack/moonreg/blob/master/LICENSE">Apache-2.0</a>
+    </div>
+  </div>
+  <div class="wrap foot-legal">
+    <span>moonreg · REV <!-- version -->0.1.2<!-- /version --> · Apache-2.0</span>
+    <span>wasm · wasm-gc · js · native</span>
+  </div>
+</footer>
+</body>
+</html>
