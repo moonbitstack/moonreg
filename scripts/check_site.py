@@ -69,6 +69,12 @@ REQUIRED = [
     "docs/api.template.html",
     "docs/demo.html",
     "docs/assets/logo.svg",
+    "docs/assets/logo-b1.svg",
+    "docs/assets/logo-b2.svg",
+    "docs/assets/logo-c1.svg",
+    "docs/assets/logo-c3.svg",
+    "docs/assets/logo-d1.svg",
+    "docs/assets/logo-d2.svg",
     "docs/assets/base.css",
     "docs/assets/site.css",
     "docs/assets/home.css",
@@ -108,6 +114,8 @@ boot_js = text_of(DOCS / "assets" / "boot.js")
 demo_js = text_of(DOCS / "assets" / "demo.js")
 home_js = text_of(DOCS / "assets" / "home.js")
 logo_svg = text_of(DOCS / "assets" / "logo.svg")
+LOGO_ALTS = ("logo-b1.svg", "logo-b2.svg", "logo-c1.svg", "logo-c3.svg", "logo-d1.svg", "logo-d2.svg")
+logo_texts = {name: text_of(DOCS / "assets" / name) for name in ("logo.svg",) + LOGO_ALTS}
 readme = text_of(ROOT / "README.md")
 skill = text_of(DOCS / "skills" / "moonreg" / "SKILL.md")
 docs_yml = text_of(ROOT / ".github" / "workflows" / "docs.yml")
@@ -145,7 +153,7 @@ text_files = [
     DOCS / "assets" / "demo.js",
     DOCS / "assets" / "home.js",
     DOCS / "assets" / "logo.svg",
-]
+] + [DOCS / "assets" / name for name in LOGO_ALTS]
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF]")
 for path in text_files:
     data = path.read_bytes()
@@ -159,13 +167,18 @@ for path in text_files:
 # Logo
 # ---------------------------------------------------------------------------
 
-check(logo_svg.lstrip().startswith("<svg"), "logo.svg does not start with <svg")
-check('xmlns="http://www.w3.org/2000/svg"' in logo_svg, "logo.svg lacks xmlns")
-check("viewBox=" in logo_svg, "logo.svg lacks viewBox")
-check(re.search(r"[Cc][0-9 .-]", logo_svg) is not None, "logo.svg has no smooth cubic curves")
-check("<mask" in logo_svg, "logo.svg has no negative-space mask")
-check("<image" not in logo_svg and "<foreignObject" not in logo_svg, "logo.svg embeds raster/foreign content")
-check(logo_svg.count("<path") >= 1, "logo.svg has no paths")
+check(len(logo_texts) == 7, "logo family should hold the main mark plus six alternates")
+for name, src in logo_texts.items():
+    check(src.lstrip().startswith("<svg"), f"{name} does not start with <svg")
+    check('xmlns="http://www.w3.org/2000/svg"' in src, f"{name} lacks xmlns")
+    check("viewBox=" in src, f"{name} lacks viewBox")
+    check('id="gold"' in src and 'fill="url(#gold)"' in src, f"{name} lacks the gold gradient fill")
+    check("<mask" in src and "mask=\"url(" in src, f"{name} does not cut its shape through a mask")
+    check("var(--" not in src, f"{name} depends on page CSS; holes and hatch must be transparent cut-outs")
+    check("opacity" not in src, f"{name} fakes transparency with opacity")
+    check("<image" not in src and "<foreignObject" not in src and "<script" not in src, f"{name} embeds foreign content")
+check('patternTransform="rotate(45)"' in logo_svg and 'fill="url(#hatch)"' in logo_svg, "logo.svg lacks the diagonal hatch mask")
+check("M12 53 V24 L19 17 H26 L32 23 V53 M32 23 L38 17 H45 L52 24 V53" in logo_svg, "logo.svg lacks the meander m outline")
 
 # ---------------------------------------------------------------------------
 # CSS rules
@@ -202,6 +215,11 @@ for name, src in (("site.js", site_js), ("boot.js", boot_js), ("demo.js", demo_j
 check("sessionStorage" in boot_js and "sessionStorage" in site_js, "sessionStorage not used for manual overrides")
 for token in ("matchMedia", "scheduled", "Intl.DateTimeFormat", "hourCycle", "navigator.languages", "sessionStorage.removeItem", "performance.getEntriesByType"):
     check(token in boot_js, f"boot.js lacks {token}")
+for token in ("Math.random()", "roll < 0.03", "roll < 0.04", '["b1", "b2", "d1", "d2"]', '["c1", "c3"]', "URLSearchParams", "logoAlt", "^(b1|b2|c1|c3|d1|d2)$"):
+    check(token in boot_js, f"boot.js lacks alternate-logo token {token}")
+check(boot_js.index("roll < 0.03") < boot_js.index("roll < 0.04"), "boot.js must roll the 3% pool before the 1% pool")
+for token in ("dataset.logoAlt", '"assets/logo-" + alt', '.svg"', "svg.hero-art image", 'link[rel="icon"]', 'img[src$="assets/logo.svg"]'):
+    check(token in site_js, f"site.js lacks alternate-logo token {token}")
 for token in ("data-theme-mode", "data-lang-set", "timeZone", "Intl", "supportedValuesOf", "dragstart", "preventDefault", "ctrlKey", "metaKey", "data-tz", "at-top"):
     check(token in site_js, f"site.js lacks {token}")
 check("timeZone" in site_js and "07:00" in site_js, "site.js lacks scheduled window detail")
@@ -236,11 +254,17 @@ check('class="flow-node"' in index_html and 'class="slot-map"' in index_html, "i
 for token in (".timing-svg .tg-wave.clk", ".timing-svg .tg-bus", ".timing-svg .tg-cell", ".m-cells rect.on", ".slot-map", ".flow-node"):
     check(token in css_no_comments, f"CSS lacks homepage micro-diagram style {token}")
 check("hv-route" in css_no_comments and "prefers-reduced-motion: reduce" in css_no_comments, "CSS lacks PCB pulse motion or its reduced-motion fallback")
-check(logo_svg.count("<path") == 2, f"logo.svg should be a plain R with two strokes, found {logo_svg.count('<path')} paths")
-check("V23.5" not in logo_svg and "V24" not in logo_svg, "logo.svg still carries an inner cutout")
-check("<mask" in logo_svg and 'cx="17.5" cy="53.5"' in logo_svg, "logo.svg lacks the via mask pads")
+check(logo_svg.count("<path") == 1, f"logo.svg should carry one meander path, found {logo_svg.count('<path')}")
+check('fill="#fff"' in logo_svg and 'fill="#000"' in logo_svg, "logo.svg mask lacks solid pads or transparent drill holes")
 fav = re.search(r'<link rel="icon" href="([^"]+)">', index_html)
-check(fav is not None and "V24" not in html.unescape(fav.group(1)) and "%23e8ae4c" in (fav.group(1) if fav else ""), "index.html favicon is not the simplified R mark")
+check(fav is not None and "%23e8ae4c" in (fav.group(1) if fav else "") and "M12%2053%20V24" in (fav.group(1) if fav else ""), "index.html favicon is not the meander m mark")
+for alt, src in logo_texts.items():
+    if alt == "logo.svg":
+        continue
+    key = alt[len("logo-"):-len(".svg")]
+    check(f'"{key}"' in boot_js, f"boot.js does not know alternate {key}")
+    for token in ("<path", "<circle", "<rect"):
+        check(token in src, f"{alt} lacks {token} geometry")
 # hero PCB geometry: 48 leads rooted on the package edges, every fan-out aligned
 hero_svg = re.search(r'<svg class="hero-art".*?</svg>', index_html, re.S)
 check(hero_svg is not None, "index.html hero SVG block not found")
@@ -359,6 +383,7 @@ for name, (key, current_href) in PAGES.items():
         check("xmlns='http://www.w3.org/2000/svg'" in uri, f"{name}: favicon lacks xmlns with single quotes")
         check("<svg" in uri or "%3Csvg" in uri, f"{name}: favicon lacks svg root")
         check('"' not in uri, f"{name}: favicon contains double quotes inside href")
+        check("M12%2053%20V24" in uri, f"{name}: favicon is not the main meander m mark")
     css_positions = [text.find('href="assets/' + css_name + '"') for css_name in CSS_FILES if ('href="assets/' + css_name + '"') in text]
     for css_name in ("base.css", "site.css", "responsive.css"):
         check(('href="assets/' + css_name + '"') in text, f"{name}: missing stylesheet {css_name}")

@@ -390,6 +390,19 @@
     for (var ch = 0; ch < chapters.length; ch++) spy.observe(chapters[ch]);
   }
 
+  /* ---- occasional alternate logo ---- */
+
+  var altLogo = root.dataset.logoAlt;
+  if (altLogo) {
+    var altSrc = "assets/logo-" + altLogo + ".svg";
+    var logoImgs = document.querySelectorAll('img[src$="assets/logo.svg"]');
+    for (var ai = 0; ai < logoImgs.length; ai++) logoImgs[ai].setAttribute("src", altSrc);
+    var logoUses = document.querySelectorAll("svg.hero-art image");
+    for (var au = 0; au < logoUses.length; au++) logoUses[au].setAttribute("href", altSrc);
+    var iconLinks = document.querySelectorAll('link[rel="icon"]');
+    for (var ak = 0; ak < iconLinks.length; ak++) iconLinks[ak].setAttribute("href", altSrc);
+  }
+
   /* ---- boot the controls ---- */
 
   applyLocale(root.lang === "zh" ? "zh" : "en", false);

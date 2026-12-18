@@ -39,6 +39,28 @@
       lang = /^zh/i.test(first) ? "zh" : "en";
     }
     root.lang = lang;
+    /* Easter-egg logos: each load independently rolls B-group 3% and C-group 1%.
+       ?logo=b1|b2|c1|c3|d1|d2 forces a variant for one page view. */
+    var alt = null;
+    try {
+      var wanted = (new URLSearchParams(location.search).get("logo") || "").toLowerCase();
+      if (/^(b1|b2|c1|c3|d1|d2)$/.test(wanted)) {
+        alt = wanted;
+      }
+    } catch (e) { /* older engines: fall back to the dice */ }
+    if (!alt) {
+      var roll = Math.random();
+      if (roll < 0.03) {
+        var sides = ["b1", "b2", "d1", "d2"];
+        alt = sides[Math.floor(Math.random() * sides.length)];
+      } else if (roll < 0.04) {
+        var rares = ["c1", "c3"];
+        alt = rares[Math.floor(Math.random() * rares.length)];
+      }
+    }
+    if (alt) {
+      root.dataset.logoAlt = alt;
+    }
   } catch (e) {
     /* keep the static English, dark-first markup */
   }

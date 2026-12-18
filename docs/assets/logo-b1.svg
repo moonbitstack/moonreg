@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="moonreg die-mark R">
+<title>moonreg</title>
+<defs>
+<linearGradient id="gold" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#ffe6a6"/><stop offset="0.34" stop-color="#f0bb5e"/><stop offset="0.7" stop-color="#cf9238"/><stop offset="1" stop-color="#8a5418"/>
+</linearGradient>
+<mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+<rect width="64" height="64" fill="#000"/>
+<path d="M15 8 H49 L56 15 V49 L49 56 H15 L8 49 V15 Z" fill="#fff"/>
+<g fill="none" stroke="#000" stroke-linejoin="round" stroke-linecap="butt">
+<path d="M23.6 48 V19.4 H34.6 L41.6 26.4 V29.8 L35 36.4 H23.6" stroke-width="6.8"/>
+<path d="M33.4 36.2 L44.2 47" stroke-width="6.2"/>
+</g>
+<circle cx="49.4" cy="15.4" r="1.7" fill="#000"/><circle cx="14.6" cy="48.6" r="1.7" fill="#000"/>
+</mask>
+</defs>
+<rect width="64" height="64" fill="url(#gold)" mask="url(#cut)"/>
+</svg>

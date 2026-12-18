@@ -1,24 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="moonreg">
-  <title>moonreg</title>
-  <defs>
-    <linearGradient id="gold" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffe08f"/>
-      <stop offset="0.32" stop-color="#efb452"/>
-      <stop offset="0.68" stop-color="#cc8f33"/>
-      <stop offset="1" stop-color="#8a5418"/>
-    </linearGradient>
-    <mask id="pads" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
-      <rect width="64" height="64" fill="#fff"/>
-      <circle cx="17.5" cy="53.5" r="4.25" fill="#000"/>
-      <circle cx="47" cy="53.5" r="4.25" fill="#000"/>
-    </mask>
-  </defs>
-  <g mask="url(#pads)" fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M17.5 53.5 V27 C17.5 17 24.5 10 35.5 10 C46.5 10 53.5 17 53.5 26 C53.5 35 46.5 41 35.5 41 H17.5" stroke-width="6.2"/>
-    <path d="M30.5 41.5 L47 53.5" stroke-width="5.6"/>
-  </g>
-  <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="17.5" cy="53.5" r="5.6" stroke-width="2.6"/>
-    <circle cx="47" cy="53.5" r="5.6" stroke-width="2.6"/>
-  </g>
+<title>moonreg</title>
+<defs>
+<linearGradient id="gold" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#ffe6a6"/><stop offset="0.34" stop-color="#f0bb5e"/><stop offset="0.7" stop-color="#cf9238"/><stop offset="1" stop-color="#8a5418"/>
+</linearGradient>
+<pattern id="hatch" width="4.6" height="4.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<line x1="0" y1="0" x2="0" y2="4.6" stroke="#000" stroke-width="1.6"/>
+</pattern>
+<mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+<rect width="64" height="64" fill="#000"/>
+<g fill="none" stroke="#fff" stroke-linejoin="round" stroke-linecap="round">
+<path d="M12 53 V24 L19 17 H26 L32 23 V53 M32 23 L38 17 H45 L52 24 V53" stroke-width="10.4"/>
+</g>
+<rect width="64" height="64" fill="url(#hatch)"/>
+<g fill="#fff"><rect x="6" y="48.4" width="12" height="10" rx="2.4"/><rect x="26" y="48.4" width="12" height="10" rx="2.4"/><rect x="46" y="48.4" width="12" height="10" rx="2.4"/></g>
+<g fill="#000"><circle cx="12" cy="53.4" r="2.3"/><circle cx="32" cy="53.4" r="2.3"/><circle cx="52" cy="53.4" r="2.3"/></g>
+</mask>
+</defs>
+<rect width="64" height="64" fill="url(#gold)" mask="url(#cut)"/>
 </svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="moonreg snap-board R">
+<title>moonreg</title>
+<defs>
+<linearGradient id="gold" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#ffe6a6"/><stop offset="0.34" stop-color="#f0bb5e"/><stop offset="0.7" stop-color="#cf9238"/><stop offset="1" stop-color="#8a5418"/>
+</linearGradient>
+<mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+<rect width="64" height="64" fill="#000"/>
+<path d="M14 8 H50 L56 14 V50 L50 56 H14 L8 50 V14 Z" fill="#fff"/>
+<g fill="none" stroke="#000" stroke-linejoin="round" stroke-linecap="butt">
+<path d="M23.3 48.4 V19.2 H34.5 L41.6 26.3 V29.6 L35 36.2 H23.3" stroke-width="6.6"/>
+<path d="M33.5 36 L44.6 47.1" stroke-width="6"/>
+</g>
+<g fill="#000">
+<circle cx="24" cy="8" r="1.9"/><circle cx="40" cy="8" r="1.9"/>
+<circle cx="24" cy="56" r="1.9"/><circle cx="40" cy="56" r="1.9"/>
+<circle cx="8" cy="24" r="1.9"/><circle cx="8" cy="40" r="1.9"/>
+<circle cx="56" cy="24" r="1.9"/><circle cx="56" cy="40" r="1.9"/>
+<circle cx="11" cy="11" r="1.8"/><circle cx="53" cy="11" r="1.8"/>
+<circle cx="11" cy="53" r="1.8"/><circle cx="53" cy="53" r="1.8"/>
+</g>
+</mask>
+</defs>
+<rect width="64" height="64" fill="url(#gold)" mask="url(#cut)"/>
+</svg>
