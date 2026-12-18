@@ -71,6 +71,7 @@ REQUIRED = [
     "docs/assets/base.css",
     "docs/assets/site.css",
     "docs/assets/home.css",
+    "docs/assets/board.css",
     "docs/assets/bench.css",
     "docs/assets/api.css",
     "docs/assets/responsive.css",
@@ -92,7 +93,7 @@ REQUIRED = [
 for rel in REQUIRED:
     check((ROOT / rel).is_file(), f"missing required file: {rel}")
 
-CSS_FILES = ("base.css", "site.css", "home.css", "bench.css", "api.css", "responsive.css")
+CSS_FILES = ("base.css", "site.css", "home.css", "board.css", "bench.css", "api.css", "responsive.css")
 css = "\n".join(text_of(DOCS / "assets" / name) for name in CSS_FILES)
 for css_name in CSS_FILES:
     check(len(text_of(DOCS / "assets" / css_name).splitlines()) <= 1000, f"assets/{css_name} exceeds 1000 lines")
@@ -134,6 +135,7 @@ text_files = [
     DOCS / "assets" / "base.css",
     DOCS / "assets" / "site.css",
     DOCS / "assets" / "home.css",
+    DOCS / "assets" / "board.css",
     DOCS / "assets" / "bench.css",
     DOCS / "assets" / "api.css",
     DOCS / "assets" / "responsive.css",
@@ -219,6 +221,22 @@ for fn in exports:
     check((fn + "(") in used_engine, f"export {fn} is never called by the site")
 check("engine/moonreg.js" in home_js and "document.baseURI" in home_js, "home.js does not load the compiled engine")
 check("BigInt" not in demo_js and "parseHexValue" not in demo_js, "demo.js performs bit/value math instead of using the engine")
+
+# homepage hero board, timing capture and micro diagrams
+check('class="hero-art"' in index_html, "index.html lacks the inline hero PCB artwork")
+check('class="hv-trace"' in index_html and 'class="hv-pad"' in index_html, "hero PCB artwork lacks routed traces or pads")
+check('class="hv-chip-body"' in index_html and 'class="hv-pulse"' in index_html, "hero PCB artwork lacks the chip package or pulse overlays")
+for node in ('id="timing-canvas"', 'id="timing-notes"', 'id="timing-summary"', 'id="timing-scroll"'):
+    check(node in index_html, f"index.html lacks timing diagram node {node}")
+for call in ("demo_describe(", "demo_reset(", "demo_write(", "demo_raw(", "demo_probe_read("):
+    check(call in home_js, f"home.js does not call {call}")
+check("slots.push" in home_js and "trace.slice" in home_js, "home.js does not build timing slots from the engine trace")
+check('class="flow-node"' in index_html and 'class="slot-map"' in index_html, "index.html lacks the SVD flow or slot map")
+for token in (".timing-svg .tg-wave.clk", ".timing-svg .tg-bus", ".timing-svg .tg-cell", ".m-cells rect.on", ".slot-map", ".flow-node"):
+    check(token in css_no_comments, f"CSS lacks homepage micro-diagram style {token}")
+check("hv-route" in css_no_comments and "prefers-reduced-motion: reduce" in css_no_comments, "CSS lacks PCB pulse motion or its reduced-motion fallback")
+check("M27 31 H31 V23.5 H36 V31 H41 V23.5 H45" in logo_svg, "logo.svg lacks the embedded square-wave trace")
+check("<mask" in logo_svg and 'cx="17.5" cy="53.5"' in logo_svg, "logo.svg lacks the via mask pads")
 check("pkgtype(kind: \"foreign_library\")" in glue_pkg, "browser package is not a foreign_library")
 check('supported_targets = "js"' in glue_pkg, "browser package is not limited to js")
 check("docs/engine/" in gitignore.splitlines(), ".gitignore lacks docs/engine/")
@@ -267,6 +285,7 @@ for name, (key, current_href) in PAGES.items():
         check(('href="assets/' + css_name + '"') in text, f"{name}: missing stylesheet {css_name}")
     if name == "index.html":
         check('href="assets/home.css"' in text, f"{name}: missing home.css")
+        check('href="assets/board.css"' in text, f"{name}: missing board.css")
     if name == "demo.html":
         check('href="assets/bench.css"' in text, f"{name}: missing bench.css")
     if name == "api.html":
