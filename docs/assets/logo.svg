@@ -1,25 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="moonreg">
+  <title>moonreg</title>
   <defs>
-    <linearGradient id="gold" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fbe6a2"/>
-      <stop offset="0.42" stop-color="#e7b451"/>
-      <stop offset="0.78" stop-color="#c4872c"/>
-      <stop offset="1" stop-color="#8f5a17"/>
+    <linearGradient id="gold" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe08f"/>
+      <stop offset="0.32" stop-color="#efb452"/>
+      <stop offset="0.68" stop-color="#cc8f33"/>
+      <stop offset="1" stop-color="#8a5418"/>
     </linearGradient>
-    <mask id="holes">
+    <mask id="pads" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
       <rect width="64" height="64" fill="#fff"/>
-      <circle cx="13" cy="52" r="2.35" fill="#000"/>
-      <circle cx="50" cy="54.5" r="2.35" fill="#000"/>
-      <circle cx="31.5" cy="38.5" r="2.1" fill="#000"/>
-      <path d="M36.5 19.5 L45 24.2 L45 32.2 L36.5 36.9 L28 32.2 L28 24.2 Z M36.5 23.2 L31.2 26.2 L31.2 30.2 L36.5 33.2 L41.8 30.2 L41.8 26.2 Z" fill="#000" fill-rule="evenodd"/>
+      <circle cx="17.5" cy="53.5" r="4.25" fill="#000"/>
+      <circle cx="47" cy="53.5" r="4.25" fill="#000"/>
     </mask>
   </defs>
-  <g mask="url(#holes)" fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M13 52 C 13 40 15.5 28.5 21.5 19.5 C 27.5 10.5 41 8.2 49.5 15.2 C 58 22.2 57 36 47.5 40.6 C 40 44.2 33 41.6 28.2 37.2 C 35.4 43.6 42.5 49.2 50 54.5" stroke-width="6.2"/>
-    <path d="M13 52 C 13 40 15.5 28.5 21.5 19.5" stroke-width="2" opacity="0.55" transform="translate(5.6 3.2)"/>
-    <circle cx="13" cy="52" r="5.4" stroke-width="2.6"/>
-    <circle cx="50" cy="54.5" r="5.4" stroke-width="2.6"/>
-    <circle cx="25.5" cy="37.8" r="3.5" stroke-width="2"/>
+  <g mask="url(#pads)" fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17.5 53.5 V27 C17.5 17 24.5 10 35.5 10 C46.5 10 53.5 17 53.5 26 C53.5 35 46.5 41 35.5 41 H17.5" stroke-width="6.2"/>
+    <path d="M30.5 41.5 L47 53.5" stroke-width="5.6"/>
+    <path d="M27 31 H31 V23.5 H36 V31 H41 V23.5 H45" stroke-width="2.4"/>
   </g>
-  <circle cx="36.5" cy="28.2" r="2.6" fill="url(#gold)"/>
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="17.5" cy="53.5" r="5.6" stroke-width="2.6"/>
+    <circle cx="47" cy="53.5" r="5.6" stroke-width="2.6"/>
+  </g>
 </svg>

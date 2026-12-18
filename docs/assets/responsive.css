@@ -150,7 +150,9 @@ html.js .reveal.in {
   }
 
   .hero-board {
-    max-width: 640px;
+    width: 100%;
+    max-width: 660px;
+    margin-inline: auto;
   }
 
   .quick-grid,
@@ -164,6 +166,7 @@ html.js .reveal.in {
     grid-column: span 6;
   }
 
+  .feature.wide,
   .feature.full {
     grid-column: span 12;
   }
@@ -350,6 +353,118 @@ html.js .reveal.in {
   .hero h1 {
     font-size: clamp(2.15rem, 11vw, 3.2rem);
   }
+
+  .hero-board-foot {
+    padding: 12px 12px 13px;
+  }
+
+  .live-head {
+    font-size: 8.5px;
+    letter-spacing: 0.07em;
+  }
+
+  .live-steps li {
+    grid-template-columns: 20px 68px minmax(0, 1fr);
+    gap: 6px;
+    padding: 6px 7px;
+    font-size: 9px;
+  }
+
+  .live-regs .reg-chip {
+    font-size: 9px;
+    padding: 3px 6px;
+  }
+
+  .stat {
+    padding: 13px 12px 14px;
+  }
+
+  .stat b {
+    font-size: 1.5rem;
+  }
+
+  .trace-divider {
+    height: 24px;
+  }
+
+  .quick-grid .out-panel .out-body {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 14px 14px 13px;
+  }
+
+  .quick-grid .out-value {
+    font-size: 2.5rem;
+  }
+
+  .timing-head {
+    align-items: flex-start;
+  }
+
+  .timing-notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .timing-caption {
+    font-size: 0.84rem;
+  }
+
+  .feature {
+    padding: 16px 15px 14px;
+  }
+
+  .slot-wrap {
+    min-width: 0;
+  }
+
+  .slot-scroll {
+    overflow-x: visible;
+  }
+
+  .slot-map {
+    grid-template-columns: 1fr 1fr 1fr 1fr 2fr;
+    gap: 3px;
+  }
+
+  .slot {
+    padding: 6px 5px 7px;
+  }
+
+  .slot b {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+
+  .slot span {
+    font-size: 6.8px;
+  }
+
+  .slot.gap {
+    display: none;
+  }
+
+  .slot-scale span:not(:first-child):not(:last-child) {
+    display: none;
+  }
+
+  .eyebrow::after {
+    display: none;
+  }
+
+  .pkg-chip {
+    padding: 15px 14px 13px;
+  }
+
+  .cta-band {
+    padding: 18px 16px;
+  }
+
+  .cta-band::after {
+    display: none;
+  }
 }
 
 @media (width <= 390px) {
@@ -377,6 +492,33 @@ html.js .reveal.in {
   .tz-pop {
     top: 112px;
   }
+
+  .hero-specs {
+    gap: 6px 12px;
+  }
+
+  .hero-specs li {
+    font-size: 8.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .timing-tag,
+  .timing-summary {
+    font-size: 9px;
+  }
+
+  .stat b {
+    font-size: 1.4rem;
+  }
+
+  .stat span {
+    font-size: 8px;
+    letter-spacing: 0.06em;
+  }
+
+  .cta-band {
+    padding: 16px 14px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -397,7 +539,7 @@ html.js .reveal.in {
     transform: none;
   }
 
-  .hero-art .tr-pulse {
+  .hv-pulse {
     animation: none;
     stroke-dasharray: none;
     opacity: 0.35;

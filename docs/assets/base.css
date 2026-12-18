@@ -32,7 +32,14 @@ html[data-theme="dark"] {
   --gold-deep: #a86f24;
   --gold-glow: rgba(232, 185, 84, 0.28);
   --pad-ink: #1a1408;
+  --pad-hi: #ffe6a6;
   --copper: #c98d3d;
+  --copper-hi: #e0aa58;
+  --copper-lo: #9d6827;
+  --grid-dot: rgba(222, 180, 96, 0.16);
+  --num-top: #fff0c2;
+  --num-mid: #e8b654;
+  --num-low: #b47a2a;
   --mask-green: #1c3a30;
   --signal: #6fe3b6;
   --signal-bg: rgba(111, 227, 182, 0.10);
@@ -71,7 +78,14 @@ html[data-theme="light"] {
   --gold-deep: #77470e;
   --gold-glow: rgba(169, 104, 26, 0.18);
   --pad-ink: #fff9e8;
+  --pad-hi: #d7a144;
   --copper: #a86a24;
+  --copper-hi: #b97b2b;
+  --copper-lo: #7f5016;
+  --grid-dot: rgba(111, 78, 24, 0.18);
+  --num-top: #b4741a;
+  --num-mid: #965b14;
+  --num-low: #6f410d;
   --mask-green: #dfd3ba;
   --signal: #14644a;
   --signal-bg: rgba(20, 100, 74, 0.09);
@@ -119,9 +133,12 @@ body {
   background-color: var(--bg);
   background-image:
     radial-gradient(1100px 620px at 74% -8%, var(--halo), transparent 68%),
-    radial-gradient(700px 520px at -10% 42%, var(--gold-glow), transparent 70%),
+    radial-gradient(760px 560px at -10% 38%, var(--gold-glow), transparent 70%),
+    radial-gradient(720px 560px at 106% 76%, var(--flux-bg), transparent 72%),
     repeating-linear-gradient(0deg, transparent 0 31px, var(--grid) 31px 32px),
-    repeating-linear-gradient(90deg, transparent 0 31px, var(--grid) 31px 32px);
+    repeating-linear-gradient(90deg, transparent 0 31px, var(--grid) 31px 32px),
+    radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 1.5px);
+  background-size: auto, auto, auto, auto, auto, 96px 96px;
   background-attachment: fixed;
   overflow-x: hidden;
 }
@@ -279,9 +296,9 @@ html[data-theme="light"] :not(pre) > code {
   margin: 0 0 14px;
   color: var(--gold);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.17em;
   text-transform: uppercase;
 }
 
@@ -292,8 +309,16 @@ html[data-theme="light"] :not(pre) > code {
   flex: none;
   border: 2px solid var(--gold);
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, var(--bg) 0 28%, transparent 30%);
-  box-shadow: 0 0 0 3px var(--line-soft);
+  background: radial-gradient(circle at 50% 50%, var(--bg-deep) 0 32%, transparent 34%);
+  box-shadow: 0 0 0 3px var(--line-soft), 0 0 8px var(--gold-glow);
+}
+
+.eyebrow::after {
+  content: "";
+  flex: 0 1 clamp(26px, 5vw, 76px);
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  opacity: 0.65;
 }
 
 .silk {
@@ -328,6 +353,7 @@ html[data-theme="light"] :not(pre) > code {
   inset: 1px;
   z-index: 0;
   background:
+    radial-gradient(420px 200px at 12% 0%, rgba(255, 255, 255, 0.035), transparent 70%),
     linear-gradient(180deg, var(--panel), var(--panel-2));
   clip-path: polygon(calc(var(--cut-p) - 1px) 0, calc(100% - var(--cut-p) + 1px) 0, 100% calc(var(--cut-p) - 1px), 100% calc(100% - var(--cut-p) + 1px), calc(100% - var(--cut-p) + 1px) 100%, calc(var(--cut-p) - 1px) 100%, 0 calc(100% - var(--cut-p) + 1px), 0 calc(var(--cut-p) - 1px));
 }
@@ -371,7 +397,10 @@ button.pad-btn {
   padding: 9px 20px 10px;
   border: 1px solid var(--gold-bright);
   border-radius: 0;
-  background: linear-gradient(180deg, var(--gold-bright), var(--gold) 58%, var(--gold-deep));
+  background:
+    linear-gradient(180deg, rgba(255, 250, 228, 0.46), transparent 42%),
+    linear-gradient(180deg, var(--gold-bright), var(--gold) 58%, var(--gold-deep));
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 225, 0.28), inset 0 -2px 0 rgba(76, 44, 8, 0.35);
   color: var(--pad-ink);
   font-family: var(--font-mono);
   font-size: 12px;
@@ -381,14 +410,13 @@ button.pad-btn {
   text-decoration: none;
   clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
   cursor: pointer;
-  transition: filter 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  transition: filter 0.18s ease, transform 0.18s ease;
 }
 
 .pad-btn:hover,
 button.pad-btn:hover {
   color: var(--pad-ink);
-  filter: brightness(1.08);
-  box-shadow: 0 0 22px var(--gold-glow);
+  filter: brightness(1.08) drop-shadow(0 0 10px var(--gold-glow));
 }
 
 .pad-btn:active {
@@ -397,14 +425,19 @@ button.pad-btn:hover {
 }
 
 .pad-btn.alt {
-  background: var(--panel-2);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 55%),
+    var(--panel-2);
+  box-shadow: inset 0 0 0 1px var(--line-soft);
   border-color: var(--gold);
   color: var(--gold);
 }
 
 .pad-btn.alt:hover {
   color: var(--gold-bright);
-  background: color-mix(in srgb, var(--gold) 12%, var(--panel-2));
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 55%),
+    color-mix(in srgb, var(--gold) 14%, var(--panel-2));
 }
 
 .pad-btn.slim {
@@ -438,16 +471,22 @@ textarea:focus-visible,
   margin-top: 20px;
   box-shadow: 0 -1px 0 var(--line);
   background:
+    radial-gradient(700px 240px at 12% 0%, var(--gold-glow), transparent 70%),
     repeating-linear-gradient(90deg, transparent 0 26px, var(--line-soft) 26px 27px),
+    repeating-linear-gradient(0deg, transparent 0 26px, var(--line-soft) 26px 27px),
     linear-gradient(180deg, var(--board-2), var(--bg-deep));
 }
 
 .board-foot::before {
   content: "";
   display: block;
-  height: 8px;
-  background: repeating-linear-gradient(90deg, var(--gold-deep) 0 22px, transparent 22px 34px);
-  opacity: 0.5;
+  height: 9px;
+  background:
+    repeating-linear-gradient(90deg, var(--gold) 0 20px, transparent 20px 32px) left top / 100% 3px no-repeat,
+    linear-gradient(180deg, transparent 0 6px, var(--line) 6px 7px, transparent 7px) left top / 100% 9px no-repeat;
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 
 .foot-grid {
@@ -464,9 +503,10 @@ textarea:focus-visible,
 }
 
 .foot-brand img {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex: none;
+  filter: drop-shadow(0 0 9px var(--gold-glow));
 }
 
 .foot-brand b {
@@ -485,6 +525,9 @@ textarea:focus-visible,
 }
 
 .foot-col h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin-bottom: 8px;
   color: var(--silk);
   font-family: var(--font-mono);
@@ -492,6 +535,16 @@ textarea:focus-visible,
   font-weight: 500;
   letter-spacing: 0.13em;
   text-transform: uppercase;
+}
+
+.foot-col h4::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--bg-deep);
 }
 
 .foot-col a {
@@ -506,6 +559,9 @@ textarea:focus-visible,
 
 .foot-col a:hover {
   color: var(--gold-bright);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
 .foot-col a.gh-link {

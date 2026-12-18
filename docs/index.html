@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-title-en="moonreg — bounded, typed MMIO registers for MoonBit" data-title-zh="moonreg — 面向 MoonBit 的有边界、有类型的 MMIO 寄存器">moonreg — bounded, typed MMIO registers for MoonBit</title>
-<meta name="description" content="Phantom-typed MMIO registers, bit fields, bounded regions, deterministic SimBus, SMT layout verification and CMSIS-SVD PAC generation for MoonBit.">
+<meta name="description" content="Phantom-typed MMIO registers, bit fields, bounded regions, deterministic SimBus timing, SMT layout verification and CMSIS-SVD PAC generation for MoonBit.">
 <meta name="theme-color" content="#0d1412" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f8f4e8" media="(prefers-color-scheme: light)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,8 +14,9 @@
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/home.css">
+<link rel="stylesheet" href="assets/board.css">
 <link rel="stylesheet" href="assets/responsive.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e7b451' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M13 52 C13 40 15.5 28.5 21.5 19.5 C27.5 10.5 41 8.2 49.5 15.2 C58 22.2 57 36 47.5 40.6 C40 44.2 33 41.6 28.2 37.2 C35.4 43.6 42.5 49.2 50 54.5'/%3E%3C/g%3E%3Ccircle cx='13' cy='52' r='5' fill='%23070a09' stroke='%23e7b451' stroke-width='3'/%3E%3Ccircle cx='50' cy='54.5' r='5' fill='%23070a09' stroke='%23e7b451' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cg%20fill='none'%20stroke='%23e8ae4c'%20stroke-width='7'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M18%2053.5%20V27%20C18%2017.5%2025%2010.5%2035.5%2010.5%20C46.5%2010.5%2053%2017.5%2053%2026.5%20C53%2035.5%2046%2041.5%2035.5%2041.5%20H18'/%3E%3Cpath%20d='M31%2041.8%20L47%2053.5'/%3E%3C/g%3E%3Cpath%20d='M27.5%2031%20H31.5%20V24%20H36%20V31%20H40.5%20V24%20H44.5'%20fill='none'%20stroke='%23f6d688'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='17.5'%20cy='53.5'%20r='5.4'%20fill='none'%20stroke='%23e8ae4c'%20stroke-width='3'/%3E%3Ccircle%20cx='47'%20cy='53.5'%20r='5.4'%20fill='none'%20stroke='%23e8ae4c'%20stroke-width='3'/%3E%3C/svg%3E">
 <script src="assets/site.js" defer></script>
 <script src="assets/home.js" defer></script>
 <!-- snippet alias: "moonbitstack/moonreg" @moonreg -->
@@ -68,10 +69,10 @@
       <div class="hero-copy">
         <p class="eyebrow" data-l="en">MoonBit · MMIO register kit</p><p class="eyebrow" data-l="zh">MoonBit · MMIO 寄存器套件</p>
         <h1>
-          <span data-l="en">Registers, bounded<br>and <em>typed</em>.</span>
+          <span data-l="en">Registers,<br>bounded<br>and <em>typed</em>.</span>
           <span data-l="zh">把寄存器，做得<br><em>有边界、有类型</em>。</span>
         </h1>
-        <p class="hero-lede" data-l="en"><code>moonreg</code> models memory-mapped registers with a small set of strong types: 32-bit flag words, multi-bit fields, phantom read/write permissions, and a spatial window that refuses out-of-bounds transfers before the bus is touched.</p><p class="hero-lede" data-l="zh"><code>moonreg</code> 用一小组强类型描述内存映射寄存器：32 位位标志、多位位域、幻影读写权限，以及在触碰总线前就拦截越界访问的空间窗口。</p>
+        <p class="hero-lede" data-l="en"><code>moonreg</code> models memory-mapped registers with a small set of strong types: 32-bit flag words, multi-bit fields, phantom read/write permissions, and a bounded window that refuses bad transfers before the bus is touched. Every cycle is recorded, so a driver sequence reads like a timing diagram.</p><p class="hero-lede" data-l="zh"><code>moonreg</code> 用一小组强类型描述内存映射寄存器：32 位位标志、多位位域、幻影读写权限，以及在触碰总线前就拦截越界访问的空间窗口。每次传输都被记录下来，驱动序列读起来就像一张时序波形图。</p>
         <div class="hero-actions">
           <a class="pad-btn" href="demo.html"><span data-l="en">Open the register bench</span><span data-l="zh">进入寄存器实验台</span></a>
           <a class="pad-btn alt" href="guide.html"><span data-l="en">Read the guide</span><span data-l="zh">阅读指南</span></a>
@@ -81,80 +82,246 @@
           <code>moon add moonbitstack/moonreg</code>
           <button class="copy" type="button" data-copy="moon add moonbitstack/moonreg"><span data-l="en">copy</span><span data-l="zh">复制</span></button>
         </div>
+        <ul class="hero-specs" aria-label="Highlights" data-aria-en="Highlights" data-aria-zh="要点">
+          <li><i class="via" aria-hidden="true"></i><span data-l="en">Phantom permissions</span><span data-l="zh">幻影读写权限</span></li>
+          <li><i class="via" aria-hidden="true"></i><span data-l="en">Deterministic SimBus</span><span data-l="zh">确定性 SimBus</span></li>
+          <li><i class="via" aria-hidden="true"></i><span data-l="en">SVD to typed PAC</span><span data-l="zh">SVD 到类型化 PAC</span></li>
+        </ul>
       </div>
       <div class="panel hero-board reveal">
-  <div class="hero-stage">
-    <svg class="hero-art" viewBox="0 0 560 440" aria-hidden="true">
-  <path class="tr" d="M64 96 H140 L172 128 H206"/>
-  <path class="tr" d="M64 178 H120 L150 208 H206"/>
-  <path class="tr" d="M64 270 H112 L150 232 V212"/>
-  <path class="tr" d="M64 346 H160 L196 310 H206"/>
-  <path class="tr-hi" d="M64 106 H138 L166 134 H206"/>
-  <path class="tr-hi" d="M64 280 H108 L144 244 V218"/>
-  <path class="tr" d="M354 128 H396 L424 100 H496"/>
-  <path class="tr" d="M354 194 H444 L468 218 H496"/>
-  <path class="tr" d="M354 228 H410 L438 200 V120"/>
-  <path class="tr" d="M354 310 H392 L420 338 H496"/>
-  <path class="tr-hi" d="M354 204 H438"/>
-  <path class="tr" d="M236 118 V64 H196"/>
-  <path class="tr" d="M324 118 V84 L344 64 H390"/>
-  <path class="tr" d="M236 270 V330 L212 354 H150"/>
-  <path class="tr" d="M324 270 V344 H370"/>
-  <path class="tr-pulse" d="M64 96 H140 L172 128 H206"/>
-  <path class="tr-pulse delay" d="M354 194 H444 L468 218 H496"/>
-  <path class="tr-pulse delay" d="M324 118 V84 L344 64 H390"/>
-  <g>
-    <circle class="pad-o" cx="64" cy="96" r="7"/><circle class="pad-hole" cx="64" cy="96" r="2.8"/>
-    <circle class="pad-o" cx="64" cy="178" r="7"/><circle class="pad-hole" cx="64" cy="178" r="2.8"/>
-    <circle class="pad-o" cx="64" cy="270" r="7"/><circle class="pad-hole" cx="64" cy="270" r="2.8"/>
-    <circle class="pad-o" cx="64" cy="346" r="7"/><circle class="pad-hole" cx="64" cy="346" r="2.8"/>
-    <circle class="pad-o" cx="496" cy="100" r="7"/><circle class="pad-hole" cx="496" cy="100" r="2.8"/>
-    <circle class="pad-o" cx="496" cy="218" r="7"/><circle class="pad-hole" cx="496" cy="218" r="2.8"/>
-    <circle class="pad-o" cx="496" cy="338" r="7"/><circle class="pad-hole" cx="496" cy="338" r="2.8"/>
-    <circle class="pad-o" cx="196" cy="64" r="6"/><circle class="pad-hole" cx="196" cy="64" r="2.4"/>
-    <circle class="pad-o" cx="390" cy="64" r="6"/><circle class="pad-hole" cx="390" cy="64" r="2.4"/>
-    <circle class="pad-o" cx="150" cy="354" r="6"/><circle class="pad-hole" cx="150" cy="354" r="2.4"/>
-    <circle class="pad-o" cx="370" cy="344" r="6"/><circle class="pad-hole" cx="370" cy="344" r="2.4"/>
-    <circle class="pad-o" cx="170" cy="170" r="4"/><circle class="pad-hole" cx="170" cy="170" r="1.6"/>
-    <circle class="pad-o" cx="430" cy="290" r="4"/><circle class="pad-hole" cx="430" cy="290" r="1.6"/>
-    <circle class="pad-o" cx="446" cy="152" r="4"/><circle class="pad-hole" cx="446" cy="152" r="1.6"/>
-  </g>
-  <text class="chalk" x="80" y="84">CTRL</text>
-  <text class="chalk" x="80" y="200">STATUS</text>
-  <text class="chalk" x="80" y="292">DATA</text>
-  <text class="chalk" x="80" y="368">IRQ</text>
-  <text class="chalk" x="420" y="88">CFG64</text>
-  <text class="chalk" x="420" y="206">W1C</text>
-  <text class="chalk" x="420" y="326">RO</text>
-  <text class="chalk" x="250" y="52">U1 · REGFILE</text>
-  <text class="chalk" x="34" y="392">J1 · MMIO 32/64</text>
-  <text class="chalk" x="380" y="392">TP1 · 0x40000000</text>
-  <text class="chalk" x="250" y="420">REV · REGISTER FILE</text>
+        <div class="hero-stage">
+          <svg class="hero-art" viewBox="0 0 560 440" role="img" aria-label="PCB with a QFP chip, routed register nets, test pads and vias">
+<defs>
+  <linearGradient id="hvCopper" x1="30" y1="40" x2="520" y2="400" gradientUnits="userSpaceOnUse">
+    <stop offset="0" style="stop-color:var(--copper-hi)"/>
+    <stop offset="0.5" style="stop-color:var(--copper)"/>
+    <stop offset="1" style="stop-color:var(--copper-lo)"/>
+  </linearGradient>
+  <linearGradient id="hvGold" x1="16" y1="60" x2="48" y2="90" gradientUnits="userSpaceOnUse">
+    <stop offset="0" style="stop-color:var(--pad-hi)"/>
+    <stop offset="0.45" style="stop-color:var(--gold)"/>
+    <stop offset="1" style="stop-color:var(--gold-deep)"/>
+  </linearGradient>
+  <linearGradient id="hvPin" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffe7ac"/>
+    <stop offset="0.5" stop-color="#e2ad55"/>
+    <stop offset="1" stop-color="#b27a2f"/>
+  </linearGradient>
+  <linearGradient id="hvBody" x1="214" y1="130" x2="346" y2="262" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#26332c"/>
+    <stop offset="0.38" stop-color="#141d19"/>
+    <stop offset="1" stop-color="#080d0b"/>
+  </linearGradient>
+  <radialGradient id="hvShadow" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#000" stop-opacity="0.55"/>
+    <stop offset="0.6" stop-color="#000" stop-opacity="0.28"/>
+    <stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="hvSheen" x1="120" y1="70" x2="420" y2="390" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff" stop-opacity="0.07"/>
+    <stop offset="0.45" stop-color="#fff" stop-opacity="0"/>
+    <stop offset="1" stop-color="#000" stop-opacity="0.16"/>
+  </linearGradient>
+  <pattern id="hvHatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <path class="hv-hatch-line" d="M0 0 V12"/>
+  </pattern>
+</defs>
+<g class="hv-board">
+  <rect x="24" y="24" width="512" height="392" fill="url(#hvHatch)" class="hv-pour"/>
+  <path class="hv-sheen" d="M46 24 H514 L536 46 V394 L514 416 H46 L24 394 V46 Z" fill="url(#hvSheen)"/>
+  <path class="hv-frame" d="M38 22 H522 L538 38 V402 L522 418 H38 L22 402 V38 Z"/>
+  <path class="hv-frame-in" d="M43 28 H517 L532 43 V397 L517 412 H43 L27 397 V43 Z"/>
+  <path class="hv-ticks" d="M52 14 V20 M62 14 V17 M72 14 V17 M82 14 V17 M92 14 V17 M102 14 V20 M112 14 V17 M122 14 V17 M132 14 V17 M142 14 V17 M152 14 V20 M162 14 V17 M172 14 V17 M182 14 V17 M192 14 V17 M202 14 V20 M212 14 V17 M222 14 V17 M232 14 V17 M242 14 V17 M252 14 V20 M262 14 V17 M272 14 V17 M282 14 V17 M292 14 V17 M302 14 V20 M312 14 V17 M322 14 V17 M332 14 V17 M342 14 V17 M352 14 V20 M362 14 V17 M372 14 V17 M382 14 V17 M392 14 V17 M402 14 V20 M412 14 V17 M422 14 V17 M432 14 V17 M442 14 V17 M452 14 V20 M462 14 V17 M472 14 V17 M482 14 V17 M492 14 V17 M502 14 V20"/>
+  <g class="hv-fid"><circle cx="40" cy="40" r="6.4"/><circle class="core" cx="40" cy="40" r="2.2"/><path d="M30 40 H32.4 M47.6 40 H50 M40 30 V32.4 M40 47.6 V50"/></g>
+  <g class="hv-fid"><circle cx="520" cy="40" r="6.4"/><circle class="core" cx="520" cy="40" r="2.2"/><path d="M510 40 H512.4 M527.6 40 H530 M520 30 V32.4 M520 47.6 V50"/></g>
+  <g class="hv-fid"><circle cx="40" cy="400" r="6.4"/><circle class="core" cx="40" cy="400" r="2.2"/><path d="M30 400 H32.4 M47.6 400 H50 M40 390 V392.4 M40 407.6 V410"/></g>
+  <g class="hv-fid"><circle cx="520" cy="400" r="6.4"/><circle class="core" cx="520" cy="400" r="2.2"/><path d="M510 400 H512.4 M527.6 400 H530 M520 390 V392.4 M520 407.6 V410"/></g>
+  <circle class="hv-stitch" cx="68" cy="32" r="2"/><circle class="hv-stitch-hole" cx="68" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="92" cy="32" r="2"/><circle class="hv-stitch-hole" cx="92" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="116" cy="32" r="2"/><circle class="hv-stitch-hole" cx="116" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="140" cy="32" r="2"/><circle class="hv-stitch-hole" cx="140" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="164" cy="32" r="2"/><circle class="hv-stitch-hole" cx="164" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="188" cy="32" r="2"/><circle class="hv-stitch-hole" cx="188" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="212" cy="32" r="2"/><circle class="hv-stitch-hole" cx="212" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="236" cy="32" r="2"/><circle class="hv-stitch-hole" cx="236" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="260" cy="32" r="2"/><circle class="hv-stitch-hole" cx="260" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="284" cy="32" r="2"/><circle class="hv-stitch-hole" cx="284" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="308" cy="32" r="2"/><circle class="hv-stitch-hole" cx="308" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="332" cy="32" r="2"/><circle class="hv-stitch-hole" cx="332" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="356" cy="32" r="2"/><circle class="hv-stitch-hole" cx="356" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="380" cy="32" r="2"/><circle class="hv-stitch-hole" cx="380" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="404" cy="32" r="2"/><circle class="hv-stitch-hole" cx="404" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="428" cy="32" r="2"/><circle class="hv-stitch-hole" cx="428" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="452" cy="32" r="2"/><circle class="hv-stitch-hole" cx="452" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="476" cy="32" r="2"/><circle class="hv-stitch-hole" cx="476" cy="32" r="0.85"/>
+  <circle class="hv-stitch" cx="32" cy="68" r="2"/><circle class="hv-stitch-hole" cx="32" cy="68" r="0.85"/>
+  <circle class="hv-stitch" cx="528" cy="68" r="2"/><circle class="hv-stitch-hole" cx="528" cy="68" r="0.85"/>
+  <circle class="hv-stitch" cx="32" cy="92" r="2"/><circle class="hv-stitch-hole" cx="32" cy="92" r="0.85"/>
+  <circle class="hv-stitch" cx="528" cy="92" r="2"/><circle class="hv-stitch-hole" cx="528" cy="92" r="0.85"/>
+  <circle class="hv-stitch" cx="32" cy="116" r="2"/><circle class="hv-stitch-hole" cx="32" cy="116" r="0.85"/>
+  <circle class="hv-stitch" cx="528" cy="116" r="2"/><circle class="hv-stitch-hole" cx="528" cy="116" r="0.85"/>
+  <circle class="hv-stitch" cx="32" cy="140" r="2"/><circle class="hv-stitch-hole" cx="32" cy="140" r="0.85"/>
+  <circle class="hv-stitch" cx="528" cy="140" r="2"/><circle class="hv-stitch-hole" cx="528" cy="140" r="0.85"/>
+  <circle class="hv-stitch" cx="32" cy="164" r="2"/><circle class="hv-stitch-hole" cx="32" cy="164" r="0.85"/>
+  <circle class="hv-stitch" cx="528" cy="164" r="2"/><circle class="hv-stitch-hole" cx="528" cy="164" r="0.85"/>
+  <circle class="hv-stitch" cx="32" cy="188" r="2"/><circle class="hv-stitch-hole" cx="32" cy="188" r="0.85"/>
+  <circle class="hv-stitch" cx="528" cy="188" r="2"/><circle class="hv-stitch-hole" cx="528" cy="188" r="0.85"/>
+  <circle class="hv-stitch" cx="32" cy="212" r="2"/><circle class="hv-stitch-hole" cx="32" cy="212" r="0.85"/>
+  <circle class="hv-stitch" cx="528" cy="212" r="2"/><circle class="hv-stitch-hole" cx="528" cy="212" r="0.85"/>
+  <circle class="hv-stitch" cx="32" cy="236" r="2"/><circle class="hv-stitch-hole" cx="32" cy="236" r="0.85"/>
+  <circle class="hv-stitch" cx="528" cy="236" r="2"/><circle class="hv-stitch-hole" cx="528" cy="236" r="0.85"/>
+  <circle class="hv-stitch" cx="32" cy="260" r="2"/><circle class="hv-stitch-hole" cx="32" cy="260" r="0.85"/>
+  <circle class="hv-stitch" cx="528" cy="260" r="2"/><circle class="hv-stitch-hole" cx="528" cy="260" r="0.85"/>
+  <circle class="hv-stitch" cx="32" cy="284" r="2"/><circle class="hv-stitch-hole" cx="32" cy="284" r="0.85"/>
+  <circle class="hv-stitch" cx="528" cy="284" r="2"/><circle class="hv-stitch-hole" cx="528" cy="284" r="0.85"/>
+  <circle class="hv-stitch" cx="32" cy="308" r="2"/><circle class="hv-stitch-hole" cx="32" cy="308" r="0.85"/>
+  <circle class="hv-stitch" cx="528" cy="308" r="2"/><circle class="hv-stitch-hole" cx="528" cy="308" r="0.85"/>
+  <circle class="hv-stitch" cx="32" cy="332" r="2"/><circle class="hv-stitch-hole" cx="32" cy="332" r="0.85"/>
+  <circle class="hv-stitch" cx="528" cy="332" r="2"/><circle class="hv-stitch-hole" cx="528" cy="332" r="0.85"/>
+  <circle class="hv-stitch" cx="32" cy="356" r="2"/><circle class="hv-stitch-hole" cx="32" cy="356" r="0.85"/>
+  <circle class="hv-stitch" cx="528" cy="356" r="2"/><circle class="hv-stitch-hole" cx="528" cy="356" r="0.85"/>
+</g>
+<g class="hv-traces">
+  <path class="hv-trace dim" d="M198 180.25 H180 L166 166.25 V156"/>
+  <path class="hv-trace dim" d="M362 169.75 H382 L400 151.75"/>
+  <path class="hv-trace dim" d="M362 232.75 H376 V262"/>
+  <path class="hv-trace dim" d="M243.25 278 V298 L217.25 324 H198"/>
+  <path class="hv-trace dim" d="M316.75 278 V310 L342.75 336 V356"/>
+  <path class="hv-trace dim" d="M506 316 H468 L452 300 V288"/>
+  <path class="hv-trace dim" d="M506 376 H474 V362"/>
+  <path class="hv-trace" d="M54 84 H143.75 L198 138.25"/>
+  <path class="hv-trace" d="M54 140 H178.75 L198 159.25"/>
+  <path class="hv-trace" d="M54 196 H192.75 L198 190.75"/>
+  <path class="hv-trace" d="M54 252 H157.75 L198 211.75"/>
+  <path class="hv-trace" d="M54 308 H122.75 L198 232.75"/>
+  <path class="hv-trace" d="M506 76 H424.25 L362 138.25"/>
+  <path class="hv-trace" d="M506 136 H385.25 L362 159.25"/>
+  <path class="hv-trace" d="M506 196 H367.25 L362 190.75"/>
+  <path class="hv-trace" d="M506 256 H406.25 L362 211.75"/>
+  <path class="hv-trace" d="M176 56 V62 H191.25 L243.25 114"/>
+  <path class="hv-trace" d="M384 56 V62 H368.75 L316.75 114"/>
+  <path class="hv-trace gloss" d="M54 84 H143.75 L198 138.25"/>
+  <path class="hv-trace gloss" d="M54 308 H122.75 L198 232.75"/>
+  <path class="hv-trace gloss" d="M506 76 H424.25 L362 138.25"/>
+  <path class="hv-trace gloss" d="M506 256 H406.25 L362 211.75"/>
+</g>
+<g class="hv-pulses" aria-hidden="true">
+  <path class="hv-pulse" d="M54 84 H143.75 L198 138.25" style="animation-delay:0s"/>
+  <path class="hv-pulse" d="M506 76 H424.25 L362 138.25" style="animation-delay:-1.7s"/>
+  <path class="hv-pulse" d="M506 256 H406.25 L362 211.75" style="animation-delay:-3.4s"/>
+</g>
+<g class="hv-via"><circle class="ring" cx="166" cy="156" r="3.4"/><circle class="hole" cx="166" cy="156" r="1.35"/></g>
+<g class="hv-via"><circle class="ring" cx="400" cy="151.75" r="3.4"/><circle class="hole" cx="400" cy="151.75" r="1.35"/></g>
+<g class="hv-via"><circle class="ring" cx="376" cy="262" r="3.4"/><circle class="hole" cx="376" cy="262" r="1.35"/></g>
+<g class="hv-via"><circle class="ring" cx="198" cy="324" r="3.4"/><circle class="hole" cx="198" cy="324" r="1.35"/></g>
+<g class="hv-via"><circle class="ring" cx="342.75" cy="356" r="3.4"/><circle class="hole" cx="342.75" cy="356" r="1.35"/></g>
+<g class="hv-via"><circle class="ring" cx="452" cy="288" r="3.4"/><circle class="hole" cx="452" cy="288" r="1.35"/></g>
+<g class="hv-via"><circle class="ring" cx="474" cy="362" r="3.4"/><circle class="hole" cx="474" cy="362" r="1.35"/></g>
+<g class="hv-via"><circle class="ring" cx="196" cy="252" r="3.4"/><circle class="hole" cx="196" cy="252" r="1.35"/></g>
+<g class="hv-via"><circle class="ring" cx="268" cy="300" r="3.4"/><circle class="hole" cx="268" cy="300" r="1.35"/></g>
+<g class="hv-via"><circle class="ring" cx="470" cy="170" r="3.4"/><circle class="hole" cx="470" cy="170" r="1.35"/></g>
+<g class="hv-pad"><circle class="ring" cx="54" cy="84" r="7.2"/><circle class="hole" cx="54" cy="84" r="2.88"/></g>
+<g class="hv-pad"><circle class="ring" cx="54" cy="140" r="7.2"/><circle class="hole" cx="54" cy="140" r="2.88"/></g>
+<g class="hv-pad"><circle class="ring" cx="54" cy="196" r="7.2"/><circle class="hole" cx="54" cy="196" r="2.88"/></g>
+<g class="hv-pad"><circle class="ring" cx="54" cy="252" r="7.2"/><circle class="hole" cx="54" cy="252" r="2.88"/></g>
+<g class="hv-pad"><circle class="ring" cx="54" cy="308" r="7.2"/><circle class="hole" cx="54" cy="308" r="2.88"/></g>
+<g class="hv-pad"><circle class="ring" cx="506" cy="76" r="7.2"/><circle class="hole" cx="506" cy="76" r="2.88"/></g>
+<g class="hv-pad"><circle class="ring" cx="506" cy="136" r="7.2"/><circle class="hole" cx="506" cy="136" r="2.88"/></g>
+<g class="hv-pad"><circle class="ring" cx="506" cy="196" r="7.2"/><circle class="hole" cx="506" cy="196" r="2.88"/></g>
+<g class="hv-pad"><circle class="ring" cx="506" cy="256" r="7.2"/><circle class="hole" cx="506" cy="256" r="2.88"/></g>
+<g class="hv-pad"><circle class="ring" cx="506" cy="316" r="7.2"/><circle class="hole" cx="506" cy="316" r="2.88"/></g>
+<g class="hv-pad"><circle class="ring" cx="506" cy="376" r="7.2"/><circle class="hole" cx="506" cy="376" r="2.88"/></g>
+<g class="hv-pad"><circle class="ring" cx="176" cy="56" r="6.6"/><circle class="hole" cx="176" cy="56" r="2.64"/></g>
+<g class="hv-pad"><circle class="ring" cx="384" cy="56" r="6.6"/><circle class="hole" cx="384" cy="56" r="2.64"/></g>
+<g class="hv-chip">
+  <rect class="hv-lead" x="198" y="136.15" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="346" y="136.15" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="198" y="146.65" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="346" y="146.65" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="198" y="157.15" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="346" y="157.15" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="198" y="167.65" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="346" y="167.65" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="198" y="178.15" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="346" y="178.15" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="198" y="188.65" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="346" y="188.65" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="198" y="199.15" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="346" y="199.15" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="198" y="209.65" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="346" y="209.65" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="198" y="220.15" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="346" y="220.15" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="198" y="230.65" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="346" y="230.65" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="198" y="241.15" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="346" y="241.15" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="198" y="251.65" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="346" y="251.65" width="16" height="4.2" rx="1"/>
+  <rect class="hv-lead" x="136.15" y="114" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="136.15" y="262" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="146.65" y="114" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="146.65" y="262" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="157.15" y="114" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="157.15" y="262" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="167.65" y="114" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="167.65" y="262" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="178.15" y="114" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="178.15" y="262" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="188.65" y="114" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="188.65" y="262" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="199.15" y="114" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="199.15" y="262" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="209.65" y="114" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="209.65" y="262" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="220.15" y="114" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="220.15" y="262" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="230.65" y="114" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="230.65" y="262" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="241.15" y="114" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="241.15" y="262" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="251.65" y="114" width="4.2" height="16" rx="1"/>
+  <rect class="hv-lead" x="251.65" y="262" width="4.2" height="16" rx="1"/>
+  <path class="hv-chip-body" d="M226 130 H334 L346 142 V250 L334 262 H226 L214 250 V142 Z"/>
+  <path class="hv-chip-inner" d="M230 135 H330 L341 146 V246 L330 257 H230 L219 246 V146 Z"/>
+  <circle class="hv-chip-pin1" cx="223" cy="139" r="3.2"/><circle class="hv-chip-pin1-core" cx="223" cy="139" r="1.3"/>
+  <image href="assets/logo.svg" x="247" y="148" width="66" height="66"/>
+  <text class="hv-chip-name" x="280" y="232" text-anchor="middle">MOONREG</text>
+  <text class="hv-chip-meta" x="280" y="242" text-anchor="middle">U1 · QFP-48 · MMIO</text>
+  <path class="hv-silk-bracket" d="M194 121 V109 H206 M354 109 H366 V121 M366 271 V283 H354 M206 283 H194 V271"/>
+</g>
+<g class="hv-silk-group">
+  <text class="hv-silk" x="68" y="76">CTRL</text>
+  <text class="hv-silk" x="68" y="132">STATUS</text>
+  <text class="hv-silk" x="68" y="188">DATA</text>
+  <text class="hv-silk" x="68" y="244">IRQ</text>
+  <text class="hv-silk" x="68" y="300">CFG64</text>
+  <text class="hv-silk" x="496" y="68" text-anchor="end">TX</text>
+  <text class="hv-silk" x="496" y="128" text-anchor="end">RX</text>
+  <text class="hv-silk" x="496" y="188" text-anchor="end">SWDIO</text>
+  <text class="hv-silk" x="496" y="248" text-anchor="end">SWCLK</text>
+  <text class="hv-silk" x="496" y="308" text-anchor="end">NRST</text>
+  <text class="hv-silk" x="496" y="368" text-anchor="end">3V3</text>
+  <text class="hv-silk" x="190" y="59">TP1 · 3V3</text>
+  <text class="hv-silk" x="398" y="59">TP2 · GND</text>
+  <text class="hv-silk-dim" x="190" y="105">U1</text>
+  <text class="hv-silk-dim" x="370" y="105" text-anchor="end">QFP-48</text>
+  <text class="hv-silk-dim" x="60" y="403">0x4000_0000 · 64 B WINDOW</text>
+  <text class="hv-silk-dim" x="500" y="403" text-anchor="end">REV A · MMIO REGISTER FILE</text>
+</g>
 </svg>
-    <div class="chip" aria-hidden="true">
-      <div class="chip-pins top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="chip-pins bottom"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="chip-pins left"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="chip-pins right"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="chip-body">
-        <img src="assets/logo.svg" width="60" height="60" alt="">
-        <b>MOONREG</b>
-        <span>MMIO · BITFIELD · SVD</span>
+        </div>
+        <div class="hero-board-foot">
+          <div class="live-head">
+            <span data-l="en">Live in this tab · compiled MoonBit engine</span><span data-l="zh">本标签页实时运行 · 已编译的 MoonBit 引擎</span>
+            <span class="lamp" id="engine-lamp">engine</span>
+          </div>
+          <ol class="live-steps scroll" id="live-steps">
+            <li><b>boot</b><span>loading engine/moonreg.js…</span></li>
+          </ol>
+          <div class="live-regs" id="live-regs" aria-live="polite"></div>
+        </div>
       </div>
-    </div>
-  </div>
-  <div class="hero-board-foot">
-    <div class="live-head">
-      <span data-l="en">Live in this tab · compiled MoonBit engine</span>
-      <span data-l="zh">本标签页实时运行 · 已编译的 MoonBit 引擎</span>
-      <span class="lamp" id="engine-lamp">engine</span>
-    </div>
-    <ul class="live-steps scroll" id="live-steps">
-      <li><b>booting</b><span>loading engine/moonreg.js…</span></li>
-    </ul>
-    <div class="live-regs" id="live-regs" aria-live="polite"></div>
-  </div>
-</div>
     </section>
 
     <div class="stats-strip reveal" aria-label="Library numbers">
@@ -171,22 +338,71 @@
         <p data-l="en">A deterministic bus stands in for silicon, the register handle carries its access permission in the type, and the field inserts offset and width in one call. The block below is compiled by the docs check and the output is real.</p><p data-l="zh">确定性总线代替硅片，寄存器句柄把读写权限带进类型，位域用一次调用完成偏移与宽度定位。下面这段代码会被文档检查实际编译，输出也是真实结果。</p>
       </div>
       <div class="quick-grid reveal">
-        <div class="code-panel"><div class="code-bar"><span class="dot-row"><i></i><i></i><i></i></span><span>moonbit · register quick start</span><button class="copy" type="button">copy</button></div><pre data-lang="mbt"><code>test &quot;home quick start&quot; {
+        <div class="code-panel">
+          <div class="code-bar"><span class="dot-row"><i></i><i></i><i></i></span><span>moonbit · register quick start</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>test &quot;home quick start&quot; {
   let bus = @moonreg.SimBus::new(0x4000_0000UL, 0x20UL)
   let ctrl : @moonreg.Reg[@moonreg.ReadWrite] = @moonreg.Reg::at(0x4000_0000UL)
   let mode = @moonreg.Field::new(4, 3)
   ctrl.write(bus, mode.insert(0U, 5U))
   println(mode.extract(ctrl.read(bus)))
-}</code></pre></div>
-        <div class="out-panel"><div class="code-bar"><span>output</span><span class="silk">stdout</span></div><div class="out-body"><div>5</div></div><div class="out-note">stdout · extract(MODE)</div></div>
+}</code></pre>
+        </div>
+        <div class="out-panel">
+          <div class="code-bar"><span>output</span><span class="silk">stdout</span></div>
+          <div class="out-body">
+            <div class="out-value" aria-label="printed value 5">5</div>
+            <div class="out-readout" aria-hidden="true">
+              <div class="out-bits"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i></div>
+              <code>0b0000_0101</code>
+            </div>
+          </div>
+          <div class="out-note"><span data-l="en">stdout · extract(MODE)</span><span data-l="zh">标准输出 · extract(MODE)</span></div>
+        </div>
       </div>
     </section>
 
-    <svg class="trace-divider" viewBox="0 0 1200 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 16 H430 L454 4 H746 L770 28 H1120 L1144 16 H1200"/><circle cx="454" cy="4" r="4"/><circle cx="770" cy="28" r="4"/></svg>
+    <section class="section" id="timing">
+      <div class="section-head reveal">
+        <p class="eyebrow" data-l="en">02 · Bus timing</p><p class="eyebrow" data-l="zh">02 · 总线时序</p>
+        <h2 data-l="en">One write cycle, on the wire</h2><h2 data-l="zh">一次写周期，在线可见</h2>
+        <p data-l="en">Three calls run in this tab: a typed write to <code>CTRL</code>, a raw write to the read-only <code>STATUS</code> word, then a probe at offset 0x40. <code>SimBus</code> records the two transfers and refuses the third before any bus cycle starts.</p><p data-l="zh">本页执行三次调用：一次对 <code>CTRL</code> 的类型化写入、一次对只读字 <code>STATUS</code> 的裸写，以及一次偏移 0x40 的探测。<code>SimBus</code> 记录前两次传输，第三次在总线周期开始前就被拒绝。</p>
+      </div>
+      <div class="panel panel-pad timing-panel reveal">
+        <div class="timing-head">
+          <div class="timing-title">
+            <span class="timing-tag"><i class="via" aria-hidden="true"></i>SIMBUS CAPTURE</span>
+            <span class="timing-summary" id="timing-summary">waiting for the engine…</span>
+          </div>
+          <div class="timing-legend" aria-hidden="true">
+            <span class="lg lg-clk"><i></i>CLK</span>
+            <span class="lg lg-cs"><i></i>/CS</span>
+            <span class="lg lg-wr"><i></i>/WR</span>
+            <span class="lg lg-rd"><i></i>/RD</span>
+            <span class="lg lg-addr"><i></i>ADDR[31:0]</span>
+            <span class="lg lg-data"><i></i>DATA[31:0]</span>
+          </div>
+        </div>
+        <div class="timing-scroll scroll" id="timing-scroll" tabindex="0" aria-label="Bus timing diagram" data-aria-en="Bus timing diagram" data-aria-zh="总线时序图">
+          <div class="timing-canvas" id="timing-canvas">
+            <div class="timing-placeholder">reading the compiled engine trace…</div>
+          </div>
+        </div>
+        <ol class="timing-notes" id="timing-notes">
+          <li class="tnote"><b>T0</b><span>waiting for engine/moonreg.js</span></li>
+        </ol>
+        <p class="timing-caption" data-l="en">Shaded bands mark the setup and hold windows around each write strobe. A refused access never pulls a chip select low, so it leaves no transfer in the trace.</p><p class="timing-caption" data-l="zh">阴影带标出每次写选通前后的建立与保持窗口。被拒绝的访问不会拉低片选，因此不会在轨迹里留下任何传输。</p>
+      </div>
+    </section>
+
+    <svg class="trace-divider" viewBox="0 0 1200 36" preserveAspectRatio="none" aria-hidden="true">
+      <path class="td-path" d="M0 24 H128 V12 H176 V24 H326 L336 14 H520 L530 24 H664 V12 H724 V24 H876 V12 H920 V24 H1062 L1072 16 H1200"/>
+      <circle class="td-dot" cx="176" cy="24" r="2.2"/><circle class="td-dot" cx="530" cy="24" r="2.2"/><circle class="td-dot" cx="920" cy="24" r="2.2"/>
+    </svg>
 
     <section class="section" id="features">
       <div class="section-head reveal">
-        <p class="eyebrow" data-l="en">02 · What the board guarantees</p><p class="eyebrow" data-l="zh">02 · 板上保证什么</p>
+        <p class="eyebrow" data-l="en">03 · What the board guarantees</p><p class="eyebrow" data-l="zh">03 · 板上保证什么</p>
         <h2 data-l="en">The parts, each with one job</h2><h2 data-l="zh">这些部件，各司其职</h2>
         <p data-l="en">Nothing here is a wrapper over a stringly typed address. Each piece is a small value or a boundary that the compiler or the bus enforces.</p><p data-l="zh">这里没有把地址包装成字符串的壳子；每个部件都是编译器或总线真正执行的小值或边界。</p>
       </div>
@@ -194,9 +410,17 @@
         <article class="panel feature reveal">
           <div class="refdes"><span>U1 · PHANTOM ACCESS</span><span class="via"></span></div>
           <h3><span data-l="en">Permissions live in the type</span><span data-l="zh">权限写在类型里</span></h3>
-          <p data-l="en"><code>Reg[ReadOnly]</code> has no <code>write</code> method; <code>Reg[WriteOnly]</code> has no <code>read</code>. <code>Write1ToClear</code> exposes <code>clear_bits</code>. The forbidden call does not compile, so no bus transfer can exist.</p><p data-l="zh"><code>Reg[ReadOnly]</code> 没有 <code>write</code> 方法，<code>Reg[WriteOnly]</code> 没有 <code>read</code>，<code>Write1ToClear</code> 只暴露 <code>clear_bits</code>。被禁止的调用无法通过编译，也就不可能产生总线传输。</p>
+          <p data-l="en"><code>Reg[ReadOnly]</code> has no <code>write</code> method; <code>Reg[WriteOnly]</code> has no <code>read</code>. <code>Write1ToClear</code> reads and exposes <code>clear_bits</code>. The forbidden call does not compile, so no bus transfer can exist.</p><p data-l="zh"><code>Reg[ReadOnly]</code> 没有 <code>write</code> 方法，<code>Reg[WriteOnly]</code> 没有 <code>read</code>，<code>Write1ToClear</code> 可读并只暴露 <code>clear_bits</code>。被禁止的调用无法通过编译，也就不可能产生总线传输。</p>
           <div class="feature-visual">
-            <div class="bit-strip"><i class="on">RO</i><i class="on">WO</i><i class="on">RW</i><i class="on">W1C</i><i>read?</i><i>write?</i></div>
+            <svg class="micro" viewBox="0 0 260 80" role="img" aria-label="Access matrix: read is available for RO, RW and W1C; write for WO and RW; clear bits for W1C only">
+              <path class="m-grid" d="M68 18 H252 M68 38 H252 M68 58 H252 M110 12 V72 M152 12 V72 M194 12 V72"/>
+              <g class="m-head" text-anchor="middle"><text x="89" y="11">RO</text><text x="131" y="11">WO</text><text x="173" y="11">RW</text><text x="215" y="11">W1C</text></g>
+              <g class="m-row" text-anchor="end"><text x="60" y="31">read</text><text x="60" y="51">write</text><text x="60" y="71">clear</text></g>
+              <g class="m-ok"><circle cx="89" cy="28" r="4.4"/><circle class="hole" cx="89" cy="28" r="1.5"/><circle cx="173" cy="28" r="4.4"/><circle class="hole" cx="173" cy="28" r="1.5"/><circle cx="215" cy="28" r="4.4"/><circle class="hole" cx="215" cy="28" r="1.5"/></g>
+              <g class="m-no"><path d="M127 24 L135 32 M135 24 L127 32 M169 24 L177 32 M177 24 L169 32 M211 24 L219 32 M219 24 L211 32 M85 44 L93 52 M93 44 L85 52 M127 44 L135 52 M135 44 L127 52 M211 44 L219 52 M219 44 L211 52 M85 64 L93 72 M93 64 L85 72 M127 64 L135 72 M135 64 L127 72 M169 64 L177 72 M177 64 L169 72"/></g>
+              <g class="m-ok"><circle cx="131" cy="48" r="4.4"/><circle class="hole" cx="131" cy="48" r="1.5"/><circle cx="173" cy="48" r="4.4"/><circle class="hole" cx="173" cy="48" r="1.5"/><circle cx="215" cy="68" r="4.4"/><circle class="hole" cx="215" cy="68" r="1.5"/></g>
+            </svg>
+            <div class="fv-caption"><span data-l="en">filled pad = method exists · cross = compile error</span><span data-l="zh">实心焊盘 = 方法存在 · 叉 = 编译错误</span></div>
           </div>
         </article>
         <article class="panel feature wide reveal">
@@ -204,8 +428,16 @@
           <h3><span data-l="en">Bit fields without hand-shifted masks</span><span data-l="zh">位域不必手移掩码</span></h3>
           <p data-l="en"><code>Field::new(offset, width)</code> derives <code>mask</code>, <code>extract</code> and <code>insert</code>. <code>BitFlags</code> carries the same idea for whole words: set, clear, test, combine with <code>|</code>, <code>&amp;</code>, <code>^</code>, and index a single bit with <code>flags[bit]</code>.</p><p data-l="zh"><code>Field::new(offset, width)</code> 直接给出 <code>mask</code>、<code>extract</code> 与 <code>insert</code>。<code>BitFlags</code> 把同一思路用在整字上：置位、清位、检测、用 <code>|</code>、<code>&amp;</code>、<code>^</code> 组合，还可用 <code>flags[bit]</code> 读取单个位。</p>
           <div class="feature-visual">
-            <div class="bit-strip" aria-hidden="true"><i>31</i><i>...</i><i>8</i><i>7</i><i>6</i><i>5</i><i class="field">4</i><i class="field">3</i><i class="field">2</i><i>1</i><i>0</i><i class="on">1</i><i class="on">0</i></div>
-            <div class="field-row"><span>Field::new(4, 3) · mask</span><code>0x70</code><span>· insert(5)</span><code>0x50</code></div>
+            <svg class="micro" viewBox="0 0 260 80" role="img" aria-label="Twelve-bit register with field MODE at bits 6 to 4, mask 0x070, insert 5 yields 0x050">
+              <g class="m-cells">
+                <rect x="18" y="8" width="16" height="24"/><rect x="36" y="8" width="16" height="24"/><rect x="54" y="8" width="16" height="24"/><rect x="72" y="8" width="16" height="24"/><rect x="90" y="8" width="16" height="24"/><rect x="108" y="8" width="16" height="24"/><rect class="on field" x="126" y="8" width="16" height="24"/><rect class="field" x="144" y="8" width="16" height="24"/><rect class="on field" x="162" y="8" width="16" height="24"/><rect x="180" y="8" width="16" height="24"/><rect x="198" y="8" width="16" height="24"/><rect x="216" y="8" width="16" height="24"/>
+              </g>
+              <g class="m-bits" text-anchor="middle"><text x="26" y="42">11</text><text x="44" y="42">10</text><text x="62" y="42">9</text><text x="80" y="42">8</text><text x="98" y="42">7</text><text x="116" y="42">6</text><text x="134" y="42">5</text><text x="152" y="42">4</text><text x="170" y="42">3</text><text x="188" y="42">2</text><text x="206" y="42">1</text><text x="224" y="42">0</text></g>
+              <path class="m-bracket" d="M126 47 V52 H178 V47"/>
+              <text class="m-accent" x="152" y="64" text-anchor="middle">MODE [6:4]</text>
+              <text class="m-meta" x="18" y="77">mask 0x070 · insert(5) → 0x050</text>
+            </svg>
+            <div class="fv-caption"><span data-l="en">Field::new(4, 3) over the low word</span><span data-l="zh">低位字上的 Field::new(4, 3)</span></div>
           </div>
         </article>
         <article class="panel feature reveal">
@@ -213,8 +445,21 @@
           <h3><span data-l="en">A window that says no</span><span data-l="zh">会拒绝的窗口</span></h3>
           <p data-l="en"><code>BoundedRegion</code> checks both bounds and alignment for the requested transfer width. Violations return <code>OutOfBounds</code> or <code>Unaligned</code> with the exact offset, width and size.</p><p data-l="zh"><code>BoundedRegion</code> 按本次传输宽度同时检查边界与对齐；违规时返回 <code>OutOfBounds</code> 或 <code>Unaligned</code>，并携带准确的偏移、宽度和大小。</p>
           <div class="feature-visual">
-            <div class="reg-map-mini" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="flash"></i></div>
-            <div class="field-row"><span>0x40 at size 0x40 →</span><code>OutOfBounds</code></div>
+            <svg class="micro" viewBox="0 0 260 92" role="img" aria-label="Bounded region of 64 bytes: a four-byte transfer at 0x3C is allowed; 0x40 is out of bounds; 0x02 is unaligned">
+              <text class="m-meta" x="14" y="10">base 0x40000000</text>
+              <text class="m-meta" x="246" y="10" text-anchor="end">size 0x40</text>
+              <rect class="m-window" x="14" y="18" width="232" height="20"/>
+              <path class="m-ticks" d="M72 18 V38 M130 18 V38 M188 18 V38 M246 18 V38"/>
+              <rect class="m-okfill" x="231.5" y="22" width="13.5" height="12"/>
+              <path class="m-wall" d="M246 12 V46"/>
+              <path class="m-no-stroke" d="M252 22 L258 28 M258 22 L252 28"/>
+              <rect class="m-badpad" x="18" y="22" width="12" height="12"/>
+              <g class="m-scale"><text x="14" y="47">0x00</text><text x="72" y="47" text-anchor="middle">0x10</text><text x="130" y="47" text-anchor="middle">0x20</text><text x="188" y="47" text-anchor="middle">0x30</text><text x="248" y="47" text-anchor="end">0x40</text></g>
+              <text class="m-ok-text" x="14" y="61">0x3C +4 · allowed</text>
+              <text class="m-err-text" x="14" y="73">0x40 +4 · OutOfBounds(64, 4, 64)</text>
+              <text class="m-err-text" x="14" y="85">0x02 +4 · Unaligned(2, 4)</text>
+            </svg>
+            <div class="fv-caption"><span data-l="en">bounds and alignment checked before the transfer</span><span data-l="zh">传输之前同时检查边界与对齐</span></div>
           </div>
         </article>
         <article class="panel feature reveal">
@@ -222,8 +467,17 @@
           <h3><span data-l="en">Silicon behaviour in memory</span><span data-l="zh">内存里的硅片行为</span></h3>
           <p data-l="en"><code>SimBus</code> is a sparse, deterministic MMIO window for all four targets. It records a trace of every transfer, ignores writes to marked read-only words, and clears bits through marked write-one-to-clear words.</p><p data-l="zh"><code>SimBus</code> 是四目标通用的稀疏确定性 MMIO 窗口，记录每一次传输轨迹，对标记为只读的字忽略写入，对写一清零的字执行清位。</p>
           <div class="feature-visual">
-            <div class="scope-line" aria-hidden="true"><svg viewBox="0 0 240 34" preserveAspectRatio="none"><path class="gridline" d="M0 11 H240 M0 22 H240"/><path d="M0 22 H28 V8 H58 V22 H92 V8 H130 V8 H166 V22 H198 V8 H240"/></svg></div>
-            <div class="field-row"><span>R 0x40000000 · W 0x40000000 · R 0x40000004</span></div>
+            <svg class="micro" viewBox="0 0 260 90" role="img" aria-label="Mini timing diagram: clock and write strobe with a data bus writing CTRL and clearing bits on a W1C word">
+              <g class="m-labels"><text x="0" y="17">CLK</text><text x="0" y="37">/WR</text><text x="0" y="64">DATA</text></g>
+              <path class="m-wave m-clk" d="M34 20 V8 H52.2 V20 H70.3 V8 H88.5 V20 H106.7 V8 H124.8 V20 H143 V8 H161.2 V20 H179.3 V8 H197.5 V20 H215.7 V8 H233.8 V20 H252"/>
+              <path class="m-wave m-wr" d="M34 28 H88.5 V40 H124.8 V28 H179.3 V40 H215.7 V28 H252"/>
+              <path class="m-busbox" d="M34 52 H138 L144 60 L138 68 H34 L40 60 Z"/>
+              <path class="m-busbox data" d="M152 52 H246 L252 60 L246 68 H152 L158 60 Z"/>
+              <text class="m-bus-txt" x="89" y="63" text-anchor="middle">CTRL ← 0x51</text>
+              <text class="m-bus-txt" x="202" y="63" text-anchor="middle">W1C ∧ 0x01</text>
+              <text class="m-meta" x="34" y="85">0x0F → 0x0E after clear_bits(0x01)</text>
+            </svg>
+            <div class="fv-caption"><span data-l="en">trace records both writes; read-only word keeps its value</span><span data-l="zh">轨迹记录两次写；只读字保持原值</span></div>
           </div>
         </article>
         <article class="panel feature reveal">
@@ -231,28 +485,53 @@
           <h3><span data-l="en">Vendor SVD in, typed PAC out</span><span data-l="zh">从厂商 SVD 到类型化 PAC</span></h3>
           <p data-l="en">Parse a CMSIS-SVD device with peripherals, registers, access kinds and bit fields, then generate MoonBit peripheral access code: typed register constructors and <code>Field</code> bindings. The same parser drives the bench page.</p><p data-l="zh">解析 CMSIS-SVD 中的外设、寄存器、访问类型与位域，再生成 MoonBit 外设访问代码：带类型的寄存器构造器与 <code>Field</code> 绑定。实验台页面也由同一个解析器驱动。</p>
           <div class="feature-visual">
-            <div class="reg-map-mini" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="flash"></i><i class="flash"></i><i></i><i class="on"></i><i></i><i></i></div>
-            <div class="field-row"><span>SVD → parse_svd → generate_pac →</span><code>Reg[ReadOnly]</code></div>
+            <div class="flow" aria-hidden="true">
+              <div class="flow-node"><span class="f-k">SVD</span><b>device.xml</b><code>&lt;peripheral&gt;…</code></div>
+              <div class="flow-link"><span>parse_svd</span></div>
+              <div class="flow-node"><span class="f-k">MODEL</span><b>SvdDevice</b><code>regs · fields</code></div>
+              <div class="flow-link"><span>generate_pac</span></div>
+              <div class="flow-node hi"><span class="f-k">PAC</span><b>typed source</b><code>Reg[ReadWrite]</code></div>
+            </div>
+            <div class="fv-caption"><span data-l="en">one parser, one generator, typed output</span><span data-l="zh">一个解析器、一个生成器、类型化输出</span></div>
           </div>
         </article>
         <article class="panel feature full reveal">
           <div class="refdes"><span>U6 · LAYOUT CHECK</span><span class="via"></span></div>
           <h3><span data-l="en">Register slots proved apart</span><span data-l="zh">证明寄存器槽位互不重叠</span></h3>
           <p data-l="en"><code>verify_layout_smt</code> hands the interval problem to an SMT solver: every <code>(name, offset, size)</code> slot must fit inside the region and be pairwise disjoint. Overlapping slots answer <code>false</code>; an unsatisfiable layout is refused.</p><p data-l="zh"><code>verify_layout_smt</code> 把区间问题交给 SMT 求解器：每个 <code>(name, offset, size)</code> 槽位都必须落在区域内且两两不相交。重叠布局返回 <code>false</code>，不可满足的布局会被拒绝。</p>
-          <div class="feature-visual"><div class="scope-line" aria-hidden="true"><svg viewBox="0 0 240 34" preserveAspectRatio="none"><path class="gridline" d="M0 11 H240 M0 22 H240"/><path d="M4 12 H54 M62 12 H112 M120 12 H170 M178 12 H234"/></svg></div><div class="field-row"><span>CTRL [0,4) · STATUS [4,8) · DATA [8,12) · IRQ [12,16) · CFG64 [16,24)</span></div></div>
+          <div class="feature-visual">
+            <div class="slot-scroll scroll">
+              <div class="slot-wrap" aria-hidden="true">
+                <div class="slot-map">
+                  <div class="slot s0"><b>CTRL</b><span>0x00</span></div>
+                  <div class="slot s1"><b>STATUS</b><span>0x04</span></div>
+                  <div class="slot s2"><b>DATA</b><span>0x08</span></div>
+                  <div class="slot s3"><b>IRQ</b><span>0x0C</span></div>
+                  <div class="slot s4"><b>CFG64</b><span>0x10 · 8B</span></div>
+                  <div class="slot gap"><span>unmapped · 0x18–0x40</span></div>
+                </div>
+                <div class="slot-scale"><span>0x00</span><span>0x10</span><span>0x20</span><span>0x30</span><span>0x40</span></div>
+              </div>
+            </div>
+            <div class="fv-caption"><span data-l="en">five register slots inside 0x40 bytes, pairwise disjoint · SMT sat</span><span data-l="zh">五个寄存器槽位位于 0x40 字节内且两两不相交 · SMT 可满足</span></div>
+          </div>
         </article>
       </div>
     </section>
 
-    <svg class="trace-divider" viewBox="0 0 1200 32" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28 L24 4 H360 L384 28 H820 L844 4 H1160 L1184 28 H1200"/><circle cx="24" cy="4" r="4"/><circle cx="384" cy="28" r="4"/><circle cx="844" cy="4" r="4"/></svg>
+    <svg class="trace-divider" viewBox="0 0 1200 36" preserveAspectRatio="none" aria-hidden="true">
+      <path class="td-path" d="M0 14 H150 V26 H320 L330 16 H500 L510 26 H690 V14 H742 V26 H880 L890 16 H1040 V26 H1200"/>
+      <circle class="td-dot" cx="150" cy="14" r="2.2"/><circle class="td-dot" cx="510" cy="26" r="2.2"/><circle class="td-dot" cx="742" cy="14" r="2.2"/>
+    </svg>
 
     <section class="section" id="packages">
       <div class="section-head reveal">
-        <p class="eyebrow" data-l="en">03 · Packages</p><p class="eyebrow" data-l="zh">03 · 包结构</p>
+        <p class="eyebrow" data-l="en">04 · Packages</p><p class="eyebrow" data-l="zh">04 · 包结构</p>
         <h2 data-l="en">One board, layered chips</h2><h2 data-l="zh">一块板，分层芯片</h2>
         <p data-l="en"><!-- packages -->6<!-- /packages --> packages share one vocabulary. The root package re-exports the common surface; narrower packages carry the bus, the parser, the laws and the CLI. Import only what a driver needs.</p><p data-l="zh"><!-- packages -->6<!-- /packages --> 个包共用同一套词汇。根包重导出常用表面，更窄的包分别承载总线、解析器、定律与命令行工具；驱动只需要引入用到的部分。</p>
       </div>
       <div class="panel board-map reveal">
+        <span class="map-coord tl">A1</span><span class="map-coord tr">A2</span><span class="map-coord bl">B1</span><span class="map-coord br">B2</span>
         <div class="pkg-chip root">
           <h3>moonreg <span>root · re-exports</span></h3>
           <p data-l="en">The umbrella import: <code>Reg</code>, <code>Field</code>, <code>BitFlags</code>, <code>BoundedRegion</code>, access markers, <code>SimBus</code>, SVD types and functions in one place.</p><p data-l="zh">伞状入口：<code>Reg</code>、<code>Field</code>、<code>BitFlags</code>、<code>BoundedRegion</code>、访问标记、<code>SimBus</code>、SVD 类型与函数集中在一处。</p>
@@ -286,9 +565,10 @@
       </div>
     </section>
 
-    <section class="section">
-      <div class="panel panel-pad cta-band reveal">
-        <div>
+    <section class="section" id="bench-cta">
+      <div class="panel cta-band reveal">
+        <div class="cta-copy">
+          <span class="cta-kicker">EDGE CARD · LIVE ENGINE</span>
           <h3 data-l="en">Every value on the bench is computed by this library compiled to JavaScript.</h3><h3 data-l="zh">实验台上的每个值都由本库编译为 JavaScript 后现场计算。</h3>
           <p data-l="en">Toggle bits, try a write to a read-only register, step outside the 64-byte window, and watch the trace grow.</p><p data-l="zh">拨动位、尝试写只读寄存器、把偏移移出 64 字节窗口，再看轨迹如何增长。</p>
         </div>
