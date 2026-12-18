@@ -9,6 +9,7 @@ lists each violation when anything is missing or diverges from the conventions.
 
 from __future__ import annotations
 
+import html
 import re
 import sys
 from pathlib import Path
@@ -235,8 +236,86 @@ check('class="flow-node"' in index_html and 'class="slot-map"' in index_html, "i
 for token in (".timing-svg .tg-wave.clk", ".timing-svg .tg-bus", ".timing-svg .tg-cell", ".m-cells rect.on", ".slot-map", ".flow-node"):
     check(token in css_no_comments, f"CSS lacks homepage micro-diagram style {token}")
 check("hv-route" in css_no_comments and "prefers-reduced-motion: reduce" in css_no_comments, "CSS lacks PCB pulse motion or its reduced-motion fallback")
-check("M27 31 H31 V23.5 H36 V31 H41 V23.5 H45" in logo_svg, "logo.svg lacks the embedded square-wave trace")
+check(logo_svg.count("<path") == 2, f"logo.svg should be a plain R with two strokes, found {logo_svg.count('<path')} paths")
+check("V23.5" not in logo_svg and "V24" not in logo_svg, "logo.svg still carries an inner cutout")
 check("<mask" in logo_svg and 'cx="17.5" cy="53.5"' in logo_svg, "logo.svg lacks the via mask pads")
+fav = re.search(r'<link rel="icon" href="([^"]+)">', index_html)
+check(fav is not None and "V24" not in html.unescape(fav.group(1)) and "%23e8ae4c" in (fav.group(1) if fav else ""), "index.html favicon is not the simplified R mark")
+# hero PCB geometry: 48 leads rooted on the package edges, every fan-out aligned
+hero_svg = re.search(r'<svg class="hero-art".*?</svg>', index_html, re.S)
+check(hero_svg is not None, "index.html hero SVG block not found")
+if hero_svg:
+    hs = hero_svg.group(0)
+    leads = re.findall(
+        r'<rect class="hv-lead" x="([0-9.]+)" y="([0-9.]+)" width="([0-9.]+)" height="([0-9.]+)"',
+        hs,
+    )
+    horiz = [(float(x), float(y), float(w), float(h)) for x, y, w, h in leads if float(w) > float(h)]
+    vert = [(float(x), float(y), float(w), float(h)) for x, y, w, h in leads if float(w) < float(h)]
+    check(len(leads) == 48 and len(horiz) == 24 and len(vert) == 24, f"hero leads: {len(leads)} total, {len(horiz)} horizontal, {len(vert)} vertical")
+    left_y = sorted(round(y + h / 2, 2) for x, y, w, h in horiz if x < 280)
+    right_y = sorted(round(y + h / 2, 2) for x, y, w, h in horiz if x > 280)
+    top_x = sorted(round(x + w / 2, 2) for x, y, w, h in vert if y < 196)
+    bot_x = sorted(round(x + w / 2, 2) for x, y, w, h in vert if y > 196)
+    check(left_y == right_y and len(left_y) == 12, "left and right lead rows differ")
+    check(top_x == bot_x and len(top_x) == 12, "top and bottom lead rows differ")
+    check(round(left_y[0] + left_y[-1], 2) == 392.0, "left/right lead rows are not centred on the package")
+    check(round(top_x[0] + top_x[-1], 2) == 560.0, "top/bottom lead rows are not centred on the package")
+    check(all(214.0 <= x <= 346.0 - 4.2 for x, y, w, h in vert), "top/bottom leads do not span the package width")
+    check(all(130.0 <= y <= 262.0 - 4.2 for x, y, w, h in horiz), "left/right leads do not span the package height")
+    routes = re.findall(r'<path class="hv-trace" d="M([0-9.]+) ([0-9.]+) H([0-9.]+) L([0-9.]+) ([0-9.]+)"', hs)
+    bad_routes = []
+    for x0, y0, hx, ex, ey in (tuple(map(float, r)) for r in routes):
+        if abs(hx - ex) != abs(ey - y0):
+            bad_routes.append(("elbow-not-45", x0, y0))
+        if (hx - ex) * (x0 - ex) < 0:
+            bad_routes.append(("fold-back", x0, y0))
+        if ex == 198.0 and round(ey, 2) not in left_y:
+            bad_routes.append(("misses-left-lead", ey))
+        if ex == 362.0 and round(ey, 2) not in right_y:
+            bad_routes.append(("misses-right-lead", ey))
+    tp_routes = re.findall(r'<path class="hv-trace" d="M([0-9.]+) 56 V62 H([0-9.]+) L([0-9.]+) 114"', hs)
+    for tx, hx, ex in (tuple(map(float, r)) for r in tp_routes):
+        if round(ex, 2) not in top_x:
+            bad_routes.append(("misses-top-lead", ex))
+        if abs(hx - ex) != 52.0 or (hx - ex) * (tx - ex) < 0:
+            bad_routes.append(("tp-elbow-misaligned", ex))
+    check(len(routes) == 11 and len(tp_routes) == 2, f"hero fan-out count {len(routes)} + {len(tp_routes)} test pad routes")
+    check(not bad_routes, f"hero fan-out defects: {bad_routes[:3]}")
+
+    def path_points(d: str) -> list[tuple[float, float]]:
+        pts: list[tuple[float, float]] = []
+        tokens = re.findall(r"[MLHV]|-?[0-9.]+", d)
+        i = 0
+        while i < len(tokens):
+            t = tokens[i]
+            if t in ("M", "L"):
+                pts.append((float(tokens[i + 1]), float(tokens[i + 2])))
+                i += 3
+            elif t == "H":
+                pts.append((float(tokens[i + 1]), pts[-1][1]))
+                i += 2
+            elif t == "V":
+                pts.append((pts[-1][0], float(tokens[i + 1])))
+                i += 2
+            else:
+                i += 1
+        return pts
+
+    stubs = re.findall(r'<path class="hv-trace dim" d="([^"]+)"/>', hs)
+    stub_paths = [path_points(st) for st in stubs]
+    stub_ends = [(round(p[-1][0], 2), round(p[-1][1], 2)) for p in stub_paths]
+    for pts in stub_paths:
+        sx, sy = round(pts[0][0], 2), round(pts[0][1], 2)
+        on_pin = (sx in (198.0, 362.0) and sy in (left_y if sx == 198.0 else right_y)) or (sy in (114.0, 278.0) and sx in top_x)
+        check(on_pin, f"stub {sx},{sy} does not start on a lead centre")
+        aligned = all(
+            abs(a[0] - b[0]) < 0.01 or abs(a[1] - b[1]) < 0.01 or abs(abs(a[0] - b[0]) - abs(a[1] - b[1])) < 0.01
+            for a, b in zip(pts, pts[1:])
+        )
+        check(aligned, f"stub starting {sx},{sy} has a segment that is neither orthogonal nor 45 degrees")
+    vias = [(round(float(x), 2), round(float(y), 2)) for x, y in re.findall(r'<g class="hv-via"><circle class="ring" cx="([0-9.]+)" cy="([0-9.]+)"', hs)]
+    check(len(vias) >= 1 and all(v in stub_ends for v in vias), f"hero vias without a stub endpoint: {[v for v in vias if v not in stub_ends]}")
 check("pkgtype(kind: \"foreign_library\")" in glue_pkg, "browser package is not a foreign_library")
 check('supported_targets = "js"' in glue_pkg, "browser package is not limited to js")
 check("docs/engine/" in gitignore.splitlines(), ".gitignore lacks docs/engine/")

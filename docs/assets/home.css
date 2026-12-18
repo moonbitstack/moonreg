@@ -230,6 +230,14 @@
   opacity: 0.55;
 }
 
+.hv-sheen {
+  pointer-events: none;
+}
+
+html[data-theme="light"] .hv-sheen {
+  opacity: 0.42;
+}
+
 .hv-hatch-line {
   stroke: var(--line-soft);
   stroke-width: 1;
