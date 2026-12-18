@@ -205,6 +205,12 @@ check("width <= 390px" in css, "CSS lacks 390px breakpoint")
 check("minmax(0, 1fr)" in css, "CSS lacks minmax(0, 1fr) columns")
 check("overflow-wrap: anywhere" in css, "CSS lacks overflow-wrap anywhere")
 check(".scroll:hover::-webkit-scrollbar-thumb" in css_no_comments, "CSS lacks hover-darken on inner scroll areas")
+check(
+    re.search(r'html\[data-theme="light"\] \.brand-logo,\s*html\[data-theme="light"\] \.foot-brand img \{', css_no_comments) is not None,
+    "CSS lacks the light-theme logo tone-down for the brand and footer marks",
+)
+check("brightness(0.8) saturate(1.35) contrast(1.08)" in css_no_comments, "light-theme logo filter removed")
+check("html[data-theme=\"light\"] .hv-chip" not in css_no_comments, "light-theme filter must not touch the dark chip's etched logo")
 
 # ---------------------------------------------------------------------------
 # JavaScript behaviour

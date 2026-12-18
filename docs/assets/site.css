@@ -43,6 +43,13 @@
   filter: drop-shadow(0 0 9px var(--gold-glow));
 }
 
+/* Light solder mask: pull the gold mark back from the near-white highlight so
+   it stays amber on cream instead of blowing out at the top-left. */
+html[data-theme="light"] .brand-logo,
+html[data-theme="light"] .foot-brand img {
+  filter: brightness(0.8) saturate(1.35) contrast(1.08) drop-shadow(0 1px 1px rgba(111, 70, 18, 0.22));
+}
+
 .brand-word {
   grid-column: 2;
   grid-row: 1;
