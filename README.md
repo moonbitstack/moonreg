@@ -131,6 +131,10 @@ test "readme svd to pac" {
 
 Every package compiles for `wasm`, `wasm-gc`, `js` and `native`.
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `conformance` job covering `moon prove src/laws` formal invariants, `scripts/verify_reg_ref.py`, `moon test` conformance suite.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
