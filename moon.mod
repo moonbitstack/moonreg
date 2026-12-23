@@ -1,6 +1,6 @@
 name = "moonbitstack/moonreg"
 
-version = "0.1.4"
+version = "0.2.0"
 
 readme = "README.md"
 
@@ -17,17 +17,18 @@ keywords = [
   "embedded",
   "bare-metal",
   "smt",
-  "moonbit",
+  "svd2rust",
+  "tock-registers",
 ]
 
 description = "Phantom-typed MMIO registers, bitfields, bounded regions, deterministic SimBus, SMT layout verification, and CMSIS-SVD PAC generator for MoonBit."
 
 import {
-  "moonbitstack/moonast@0.3.3",
-  "moonbitstack/moonvar@0.3.5",
-  "moonbitstack/moonxml@0.2.2",
-  "moonbitstack/moonsmt@0.1.4",
-  "moonbitstack/mooncli@0.1.2",
+  "moonbitstack/moonast@0.4.0",
+  "moonbitstack/moonvar@0.4.0",
+  "moonbitstack/moonxml@0.3.0",
+  "moonbitstack/moonsmt@0.1.5",
+  "moonbitstack/mooncli@0.2.0",
 }
 
 source = "src"
