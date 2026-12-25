@@ -50,6 +50,13 @@ PACKAGES = [
         "with typed register constructors and field bindings.",
     ),
     (
+        "codegen",
+        "codegen",
+        "/codegen",
+        "Compile-time attribute generator for #reg.block, #reg.reg, #reg.bitflags, "
+        "and #reg.pod built on moonast with bounds, alignment, overlap, and SMT validation.",
+    ),
+    (
         "laws",
         "laws",
         "/laws",

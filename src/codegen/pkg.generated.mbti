@@ -1,0 +1,19 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonreg/codegen"
+
+import {
+  "moonbitstack/moonast/gen",
+}
+
+// Values
+pub fn compile_source(String, filename? : String) -> String raise
+
+pub fn generator() -> &@gen.Generator
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
