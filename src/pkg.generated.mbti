@@ -6,16 +6,31 @@ import {
   "moonbitstack/moonreg/sim",
   "moonbitstack/moonreg/spec",
   "moonbitstack/moonreg/svd",
+  "moonbitstack/moonvar/slice",
 }
 
 // Values
-pub fn generate_pac(@svd.SvdDevice) -> String
+pub fn apply_transforms(@svd.SvdDevice, ArrayView[@svd.RegTransform]) -> @svd.SvdDevice
+
+pub fn format_bit_ruler(@svd.SvdRegister) -> String
+
+pub fn generate_pac(@svd.SvdDevice, config? : @svd.PacConfig) -> String
+
+pub fn parse_ipxact(String) -> @svd.SvdDevice raise @spec.Refused
 
 pub fn parse_svd(String) -> @svd.SvdDevice raise @spec.Refused
 
+pub fn read_fifo_slice(&@spec.MmioBus, UInt64, @slice.MutByteSlice) -> Unit raise @spec.Refused
+
+pub fn sim_from_device(@svd.SvdDevice, String) -> @sim.SimBus raise @spec.Refused
+
 pub fn svdgen_cli_spec() -> @mooncli.Spec
 
+pub fn verify_fields_smt(ArrayView[(String, Int32, Int32)], word_bits? : Int32) -> Bool raise @spec.Refused
+
 pub fn verify_layout_smt(ArrayView[(String, Int64, Int64)], Int64) -> Bool raise @spec.Refused
+
+pub fn write_fifo_slice(&@spec.MmioBus, UInt64, BytesView) -> Unit raise @spec.Refused
 
 // Errors
 
@@ -30,9 +45,25 @@ pub using @sim {type BusOpKind}
 
 pub using @sim {type BusTraceEntry}
 
+pub using @spec {type CsrOpKind}
+
+pub using @spec {type CsrReg}
+
+pub using @spec {type CsrTraceEntry}
+
+pub using @spec {type DmaRing}
+
+pub using @sim {type FaultPolicy}
+
 pub using @spec {type Field}
 
+pub using @spec {type FieldValue}
+
+pub using @svd {type PacConfig}
+
 pub using @spec {type ReadOnly}
+
+pub using @spec {type ReadToClear}
 
 pub using @spec {type ReadWrite}
 
@@ -40,11 +71,21 @@ pub using @spec {type Refused}
 
 pub using @spec {type Reg}
 
+pub using @spec {type RegArray}
+
+pub using @svd {type RegTransform}
+
 pub using @sim {type SimBus}
+
+pub using @spec {type SimCsrBus}
 
 pub using @svd {type SvdDevice}
 
+pub using @svd {type SvdEnumValue}
+
 pub using @svd {type SvdField}
+
+pub using @svd {type SvdInterrupt}
 
 pub using @svd {type SvdPeripheral}
 
@@ -52,14 +93,22 @@ pub using @svd {type SvdRegister}
 
 pub using @spec {type Write1ToClear}
 
+pub using @spec {type Write1ToSet}
+
 pub using @spec {type WriteOnly}
 
 pub using @spec {trait CanRead}
 
 pub using @spec {trait CanW1C}
 
+pub using @spec {trait CanW1S}
+
 pub using @spec {trait CanWrite}
 
+pub using @spec {trait CsrBus}
+
 pub using @spec {trait MmioBus}
+
+pub using @spec {trait RegWord}
 
 // Traits

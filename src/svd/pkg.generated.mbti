@@ -4,13 +4,23 @@ package "moonbitstack/moonreg/svd"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/mooncli",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonreg/sim",
   "moonbitstack/moonreg/spec",
 }
 
 // Values
-pub fn generate_pac(SvdDevice) -> String
+pub fn apply_transforms(SvdDevice, ArrayView[RegTransform]) -> SvdDevice
+
+pub fn format_bit_ruler(SvdRegister) -> String
+
+pub fn generate_pac(SvdDevice, config? : PacConfig) -> String
+
+pub fn parse_ipxact(String) -> SvdDevice raise @spec.Refused
 
 pub fn parse_svd(String) -> SvdDevice raise @spec.Refused
+
+pub fn sim_from_device(SvdDevice, String) -> @sim.SimBus raise @spec.Refused
 
 pub fn svdgen_cli_spec() -> @mooncli.Spec
 
@@ -18,9 +28,34 @@ pub fn svdgen_cli_spec() -> @mooncli.Spec
 
 // Types and methods
 #derive(Eq, @debug.Debug)
+pub(all) struct PacConfig {
+  emit_bit_ruler : Bool
+  emit_enums : Bool
+  emit_interrupts : Bool
+  emit_reset_consts : Bool
+}
+pub fn PacConfig::default() -> Self
+pub fn PacConfig::merge(Self, Self, wins? : @moonknob.Wins) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RegTransform {
+  StripPrefix(String)
+  MergeArray(prefix~ : String, suffix~ : String)
+  SetAccess(register~ : String, access~ : String)
+  RenamePeripheral(from~ : String, to~ : String)
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct SvdDevice {
   name : String
   peripherals : Array[SvdPeripheral]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SvdEnumValue {
+  name : String
+  value : UInt64
+  description : String
 }
 
 #derive(Eq, @debug.Debug)
@@ -28,12 +63,23 @@ pub(all) struct SvdField {
   name : String
   bit_offset : Int32
   bit_width : Int32
+  description : String
+  enums : Array[SvdEnumValue]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SvdInterrupt {
+  name : String
+  value : Int32
+  description : String
 }
 
 #derive(Eq, @debug.Debug)
 pub(all) struct SvdPeripheral {
   name : String
   base_address : UInt64
+  derived_from : String
+  interrupts : Array[SvdInterrupt]
   registers : Array[SvdRegister]
 }
 
@@ -41,7 +87,14 @@ pub(all) struct SvdPeripheral {
 pub(all) struct SvdRegister {
   name : String
   offset : UInt64
+  size : Int32
+  reset_value : UInt32
   access : String
+  modified_write : String
+  dim : Int32
+  dim_increment : UInt64
+  alternate_group : String
+  description : String
   fields : Array[SvdField]
 }
 

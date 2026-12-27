@@ -14,7 +14,7 @@ moon add moonbitstack/moonreg
 ```mbt
 test "skill import" {
   let bus = @moonreg.SimBus::new(0x4000_0000UL, 0x20UL)
-  let ctrl : @moonreg.Reg[@moonreg.ReadWrite] = @moonreg.Reg::at(0x4000_0000UL)
+  let ctrl : @moonreg.Reg[@moonreg.ReadWrite, UInt] = @moonreg.Reg::at(0x4000_0000UL)
   ctrl.write(bus, 0x51U)
   assert_eq(ctrl.read(bus), 0x51U)
 }
@@ -28,12 +28,12 @@ Pick the access marker that matches the hardware. `SimBus` records every transfe
 test "skill drive a register block" {
   let bus = @moonreg.SimBus::new(0x4000_0000UL, 0x20UL)
   bus.seed_u32(0x04UL, 0x80U)
-  let status : @moonreg.Reg[@moonreg.ReadOnly] = @moonreg.Reg::at(0x4000_0004UL)
+  let status : @moonreg.Reg[@moonreg.ReadOnly, UInt] = @moonreg.Reg::at(0x4000_0004UL)
   assert_eq(status.read(bus), 0x80U)
 
   bus.seed_u32(0x0CUL, 0x05U)
   bus.mark_w1c(0x0CUL)
-  let irq : @moonreg.Reg[@moonreg.Write1ToClear] = @moonreg.Reg::at(0x4000_000CUL)
+  let irq : @moonreg.Reg[@moonreg.Write1ToClear, UInt] = @moonreg.Reg::at(0x4000_000CUL)
   irq.clear_bits(bus, 0x01U)
   assert_eq(irq.read(bus), 0x04U)
 }
@@ -103,14 +103,14 @@ test "skill svd to pac" {
     #|</device>
   let dev = @moonreg.parse_svd(svd)
   let pac = @moonreg.generate_pac(dev)
-  assert_true(pac.contains("pub fn UART0_CTRL() -> @spec.Reg[@spec.ReadWrite]"))
+  assert_true(pac.contains("pub fn UART0_CTRL() -> @spec.Reg[@spec.ReadWrite, UInt]"))
   assert_true(pac.contains("UART0_CTRL_EN"))
 }
 ```
 
 ## Rules to remember
 
-- `Reg[ReadOnly]` has no `write`; `Reg[WriteOnly]` has no `read`. If a call does not compile, the access marker is the reason, not a missing import.
+- `Reg[ReadOnly, UInt]` has no `write`; `Reg[WriteOnly, UInt]` has no `read`. If a call does not compile, the access marker is the reason, not a missing import.
 - `Write1ToClear` registers clear bits with `clear_bits(bus, mask)`; writing 1 clears the matching bit.
 - `SimBus` offsets passed to `seed_u32`, `mark_ro` and `mark_w1c` are relative to the bus base address.
 - `verify_layout_smt` takes an `ArrayView` of `(name, offset, size)`; slice an array literal with `[:]`.

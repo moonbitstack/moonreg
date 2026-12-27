@@ -34,7 +34,7 @@ moon add moonbitstack/moonreg
 ```mbt
 test "readme quick start" {
   let bus = @moonreg.SimBus::new(0x4000_0000UL, 0x20UL)
-  let ctrl : @moonreg.Reg[@moonreg.ReadWrite] = @moonreg.Reg::at(0x4000_0000UL)
+  let ctrl : @moonreg.Reg[@moonreg.ReadWrite, UInt] = @moonreg.Reg::at(0x4000_0000UL)
   let mode = @moonreg.Field::new(4, 3)
   ctrl.write(bus, mode.insert(0U, 5U))
   println(mode.extract(ctrl.read(bus)))
@@ -52,7 +52,7 @@ Prints:
 | Piece | What it does |
 | :-- | :-- |
 | `MmioBus` | Open contract for any memory-mapped transport. Register handles take any implementation by reference, so a driver does not change between simulation, a debug probe and physical memory. |
-| `Reg[Access]` | Phantom-typed 32-bit register handle. `ReadOnly` only reads, `WriteOnly` only writes, `ReadWrite` does both, and `Write1ToClear` clears bits through `clear_bits`. Calling a method the marker does not support is a compile error. |
+| `Reg[Access, UInt]` | Phantom-typed 32-bit register handle. `ReadOnly` only reads, `WriteOnly` only writes, `ReadWrite` does both, and `Write1ToClear` clears bits through `clear_bits`. Calling a method the marker does not support is a compile error. |
 | `BitFlags` | 32-bit flag word with `with_set`, `with_cleared`, `has`, `[bit]` indexing and `&`, `|`, `^`. |
 | `Field` | Bit-range descriptor deriving `mask`, `extract` and `insert` from an offset and width. |
 | `BoundedRegion` | Window of `base` and `size` bytes. `check_offset(offset, width)` refuses out-of-bounds or misaligned transfers with `Refused::OutOfBounds` or `Refused::Unaligned`; `require_offset` aborts at the call site with the offending location. |
@@ -66,7 +66,7 @@ Prints:
 ```mbt
 test "readme refusal" {
   let bus = @moonreg.SimBus::new(0x4000_0000UL, 0x10UL)
-  let out_of_window : @moonreg.Reg[@moonreg.ReadWrite] = @moonreg.Reg::at(0x4000_0010UL)
+  let out_of_window : @moonreg.Reg[@moonreg.ReadWrite, UInt] = @moonreg.Reg::at(0x4000_0010UL)
   let result : Result[UInt32, @moonreg.Refused] = Ok(out_of_window.read(bus)) catch {
     e => Err(e)
   }
@@ -82,7 +82,7 @@ test "readme refusal" {
 }
 ```
 
-The same rule applies to writes: a `Reg[ReadOnly]` has no `write` method, so the forbidden case never reaches the bus.
+The same rule applies to writes: a `Reg[ReadOnly, UInt]` has no `write` method, so the forbidden case never reaches the bus.
 
 ## From an SVD description to a PAC
 
@@ -113,7 +113,7 @@ test "readme svd to pac" {
   assert_eq(device.name, "DemoMCU")
   assert_eq(device.peripherals[0].registers[0].fields[1].name, "MODE")
   let pac = @moonreg.generate_pac(device)
-  assert_true(pac.contains("pub fn UART0_CTRL() -> @spec.Reg[@spec.ReadWrite]"))
+  assert_true(pac.contains("pub fn UART0_CTRL() -> @spec.Reg[@spec.ReadWrite, UInt]"))
   assert_true(pac.contains("pub let UART0_CTRL_MODE : @spec.Field = @spec.Field::new(4, 3)"))
 }
 ```

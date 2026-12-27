@@ -4,7 +4,15 @@ package "moonbitstack/moonreg/laws"
 // Values
 pub fn law_bitfield_bounds(Int32, Int32) -> Bool
 
+pub fn law_disjoint_fields_non_interference(Int32, Int32, Int32, Int32) -> Bool
+
+pub fn law_field_extract_insert_roundtrip(Int32, Int32) -> Int32
+
+pub fn law_pod_fields_compact(Int32, Int32) -> Int32
+
 pub fn law_reg_aligned_4(Int32) -> Int32
+
+pub fn law_reg_array_stride_in_bounds(Int32, Int32, Int32, Int32, Int32) -> Bool
 
 pub fn law_reg_disjoint(Int32, Int32, Int32) -> Bool
 

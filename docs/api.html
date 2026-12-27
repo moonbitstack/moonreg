@@ -26,7 +26,7 @@
     <a class="brand" href="./" data-aria-en="moonreg home" data-aria-zh="moonreg 主页">
       <img class="brand-logo" src="assets/logo.svg" width="46" height="46" alt="">
       <span class="brand-word">moonreg</span>
-      <span class="brand-ref">REV <!-- version -->0.2.3<!-- /version --></span>
+      <span class="brand-ref">REV <!-- version -->0.3.0<!-- /version --></span>
     </a>
     <nav class="board-nav" aria-label="Site" data-aria-en="Site" data-aria-zh="站点导航">
       <a class="finger" href="./"><span data-l="en">Home</span><span data-l="zh">主页</span></a>
@@ -66,80 +66,192 @@
     <div class="api-layout">
       <aside class="api-nav scroll" id="api-nav" aria-label="API contents" data-aria-en="API contents" data-aria-zh="API 目录">
         <div class="pkg-group"><a class="pkg-link" href="#moonreg-top">moonreg</a><ol>
+<li><a href="#moonreg-apply_transforms">apply_transforms</a></li>
+<li><a href="#moonreg-format_bit_ruler">format_bit_ruler</a></li>
 <li><a href="#moonreg-generate_pac">generate_pac</a></li>
+<li><a href="#moonreg-parse_ipxact">parse_ipxact</a></li>
 <li><a href="#moonreg-parse_svd">parse_svd</a></li>
+<li><a href="#moonreg-read_fifo_slice">read_fifo_slice</a></li>
+<li><a href="#moonreg-sim_from_device">sim_from_device</a></li>
 <li><a href="#moonreg-svdgen_cli_spec">svdgen_cli_spec</a></li>
+<li><a href="#moonreg-verify_fields_smt">verify_fields_smt</a></li>
 <li><a href="#moonreg-verify_layout_smt">verify_layout_smt</a></li>
+<li><a href="#moonreg-write_fifo_slice">write_fifo_slice</a></li>
 <li><a href="#moonreg-BitFlags">BitFlags</a></li>
 <li><a href="#moonreg-BoundedRegion">BoundedRegion</a></li>
 <li><a href="#moonreg-BusOpKind">BusOpKind</a></li>
 <li><a href="#moonreg-BusTraceEntry">BusTraceEntry</a></li>
 <li><a href="#moonreg-CanRead">CanRead</a></li>
 <li><a href="#moonreg-CanW1C">CanW1C</a></li>
+<li><a href="#moonreg-CanW1S">CanW1S</a></li>
 <li><a href="#moonreg-CanWrite">CanWrite</a></li>
+<li><a href="#moonreg-CsrBus">CsrBus</a></li>
+<li><a href="#moonreg-CsrOpKind">CsrOpKind</a></li>
+<li><a href="#moonreg-CsrReg">CsrReg</a></li>
+<li><a href="#moonreg-CsrTraceEntry">CsrTraceEntry</a></li>
+<li><a href="#moonreg-DmaRing">DmaRing</a></li>
+<li><a href="#moonreg-FaultPolicy">FaultPolicy</a></li>
 <li><a href="#moonreg-Field">Field</a></li>
+<li><a href="#moonreg-FieldValue">FieldValue</a></li>
 <li><a href="#moonreg-MmioBus">MmioBus</a></li>
+<li><a href="#moonreg-PacConfig">PacConfig</a></li>
 <li><a href="#moonreg-ReadOnly">ReadOnly</a></li>
+<li><a href="#moonreg-ReadToClear">ReadToClear</a></li>
 <li><a href="#moonreg-ReadWrite">ReadWrite</a></li>
 <li><a href="#moonreg-Refused">Refused</a></li>
 <li><a href="#moonreg-Reg">Reg</a></li>
+<li><a href="#moonreg-RegArray">RegArray</a></li>
+<li><a href="#moonreg-RegTransform">RegTransform</a></li>
+<li><a href="#moonreg-RegWord">RegWord</a></li>
 <li><a href="#moonreg-SimBus">SimBus</a></li>
+<li><a href="#moonreg-SimCsrBus">SimCsrBus</a></li>
 <li><a href="#moonreg-SvdDevice">SvdDevice</a></li>
+<li><a href="#moonreg-SvdEnumValue">SvdEnumValue</a></li>
 <li><a href="#moonreg-SvdField">SvdField</a></li>
+<li><a href="#moonreg-SvdInterrupt">SvdInterrupt</a></li>
 <li><a href="#moonreg-SvdPeripheral">SvdPeripheral</a></li>
 <li><a href="#moonreg-SvdRegister">SvdRegister</a></li>
 <li><a href="#moonreg-Write1ToClear">Write1ToClear</a></li>
+<li><a href="#moonreg-Write1ToSet">Write1ToSet</a></li>
 <li><a href="#moonreg-WriteOnly">WriteOnly</a></li>
 </ol></div>
 <div class="pkg-group"><a class="pkg-link" href="#spec-top">spec</a><ol>
 <li><a href="#spec-BitFlags">BitFlags</a></li>
 <li><a href="#spec-BoundedRegion">BoundedRegion</a></li>
+<li><a href="#spec-CsrOpKind">CsrOpKind</a></li>
+<li><a href="#spec-CsrReg">CsrReg</a></li>
+<li><a href="#spec-CsrTraceEntry">CsrTraceEntry</a></li>
+<li><a href="#spec-DmaRing">DmaRing</a></li>
 <li><a href="#spec-Field">Field</a></li>
+<li><a href="#spec-FieldValue">FieldValue</a></li>
 <li><a href="#spec-ReadOnly">ReadOnly</a></li>
+<li><a href="#spec-ReadToClear">ReadToClear</a></li>
 <li><a href="#spec-ReadWrite">ReadWrite</a></li>
 <li><a href="#spec-Reg">Reg</a></li>
+<li><a href="#spec-RegArray">RegArray</a></li>
+<li><a href="#spec-SimCsrBus">SimCsrBus</a></li>
 <li><a href="#spec-Write1ToClear">Write1ToClear</a></li>
+<li><a href="#spec-Write1ToSet">Write1ToSet</a></li>
 <li><a href="#spec-WriteOnly">WriteOnly</a></li>
 <li><a href="#spec-Refused">Refused</a></li>
 <li><a href="#spec-CanRead">CanRead</a></li>
 <li><a href="#spec-CanW1C">CanW1C</a></li>
+<li><a href="#spec-CanW1S">CanW1S</a></li>
 <li><a href="#spec-CanWrite">CanWrite</a></li>
+<li><a href="#spec-CsrBus">CsrBus</a></li>
 <li><a href="#spec-MmioBus">MmioBus</a></li>
+<li><a href="#spec-RegWord">RegWord</a></li>
+<li><a href="#spec-read_fifo_slice">read_fifo_slice</a></li>
+<li><a href="#spec-verify_fields_smt">verify_fields_smt</a></li>
 <li><a href="#spec-verify_layout_smt">verify_layout_smt</a></li>
+<li><a href="#spec-write_fifo_slice">write_fifo_slice</a></li>
 <li><a href="#spec-BitFlags-bit">BitFlags::bit</a></li>
+<li><a href="#spec-BitFlags-complement">BitFlags::complement</a></li>
+<li><a href="#spec-BitFlags-empty">BitFlags::empty</a></li>
 <li><a href="#spec-BitFlags-has">BitFlags::has</a></li>
+<li><a href="#spec-BitFlags-intersects">BitFlags::intersects</a></li>
+<li><a href="#spec-BitFlags-is_empty">BitFlags::is_empty</a></li>
 <li><a href="#spec-BitFlags-of">BitFlags::of</a></li>
 <li><a href="#spec-BitFlags-with_cleared">BitFlags::with_cleared</a></li>
 <li><a href="#spec-BitFlags-with_set">BitFlags::with_set</a></li>
 <li><a href="#spec-BoundedRegion-check_offset">BoundedRegion::check_offset</a></li>
 <li><a href="#spec-BoundedRegion-new">BoundedRegion::new</a></li>
 <li><a href="#spec-BoundedRegion-require_offset">BoundedRegion::require_offset</a></li>
+<li><a href="#spec-BoundedRegion-subregion">BoundedRegion::subregion</a></li>
+<li><a href="#spec-CsrReg-at">CsrReg::at</a></li>
+<li><a href="#spec-CsrReg-clear_bits">CsrReg::clear_bits</a></li>
+<li><a href="#spec-CsrReg-read">CsrReg::read</a></li>
+<li><a href="#spec-CsrReg-set_bits">CsrReg::set_bits</a></li>
+<li><a href="#spec-CsrReg-write">CsrReg::write</a></li>
+<li><a href="#spec-DmaRing-capacity">DmaRing::capacity</a></li>
+<li><a href="#spec-DmaRing-is_empty">DmaRing::is_empty</a></li>
+<li><a href="#spec-DmaRing-is_full">DmaRing::is_full</a></li>
+<li><a href="#spec-DmaRing-len">DmaRing::len</a></li>
+<li><a href="#spec-DmaRing-new">DmaRing::new</a></li>
+<li><a href="#spec-DmaRing-pop_index">DmaRing::pop_index</a></li>
+<li><a href="#spec-DmaRing-push">DmaRing::push</a></li>
+<li><a href="#spec-DmaRing-slot_view">DmaRing::slot_view</a></li>
+<li><a href="#spec-Field-clear">Field::clear</a></li>
 <li><a href="#spec-Field-extract">Field::extract</a></li>
 <li><a href="#spec-Field-insert">Field::insert</a></li>
+<li><a href="#spec-Field-is_set">Field::is_set</a></li>
 <li><a href="#spec-Field-mask">Field::mask</a></li>
 <li><a href="#spec-Field-new">Field::new</a></li>
+<li><a href="#spec-Field-overlaps">Field::overlaps</a></li>
+<li><a href="#spec-Field-val">Field::val</a></li>
+<li><a href="#spec-FieldValue-apply">FieldValue::apply</a></li>
+<li><a href="#spec-FieldValue-matches_all">FieldValue::matches_all</a></li>
+<li><a href="#spec-FieldValue-matches_any">FieldValue::matches_any</a></li>
+<li><a href="#spec-FieldValue-new">FieldValue::new</a></li>
+<li><a href="#spec-Reg-addr">Reg::addr</a></li>
 <li><a href="#spec-Reg-at">Reg::at</a></li>
 <li><a href="#spec-Reg-clear_bits">Reg::clear_bits</a></li>
+<li><a href="#spec-Reg-in_region">Reg::in_region</a></li>
+<li><a href="#spec-Reg-is_set">Reg::is_set</a></li>
+<li><a href="#spec-Reg-matches_all">Reg::matches_all</a></li>
+<li><a href="#spec-Reg-matches_any">Reg::matches_any</a></li>
+<li><a href="#spec-Reg-modify">Reg::modify</a></li>
+<li><a href="#spec-Reg-modify_fields">Reg::modify_fields</a></li>
 <li><a href="#spec-Reg-read">Reg::read</a></li>
+<li><a href="#spec-Reg-read_field">Reg::read_field</a></li>
+<li><a href="#spec-Reg-set_bits">Reg::set_bits</a></li>
 <li><a href="#spec-Reg-write">Reg::write</a></li>
+<li><a href="#spec-RegArray-at">RegArray::at</a></li>
+<li><a href="#spec-RegArray-get">RegArray::get</a></li>
+<li><a href="#spec-RegArray-iter">RegArray::iter</a></li>
+<li><a href="#spec-RegArray-length">RegArray::length</a></li>
+<li><a href="#spec-RegArray-new">RegArray::new</a></li>
+<li><a href="#spec-SimCsrBus-new">SimCsrBus::new</a></li>
+<li><a href="#spec-SimCsrBus-seed">SimCsrBus::seed</a></li>
+</ol></div>
+<div class="pkg-group"><a class="pkg-link" href="#native-top">native</a><ol>
+<li><a href="#native-FenceKind">FenceKind</a></li>
+<li><a href="#native-NativeVolatileBus">NativeVolatileBus</a></li>
+<li><a href="#native-compiler_fence">compiler_fence</a></li>
+<li><a href="#native-fence">fence</a></li>
+<li><a href="#native-io_mb">io_mb</a></li>
+<li><a href="#native-io_rmb">io_rmb</a></li>
+<li><a href="#native-io_wmb">io_wmb</a></li>
+<li><a href="#native-scratch_bus">scratch_bus</a></li>
+<li><a href="#native-NativeVolatileBus-new">NativeVolatileBus::new</a></li>
 </ol></div>
 <div class="pkg-group"><a class="pkg-link" href="#sim-top">sim</a><ol>
 <li><a href="#sim-BusOpKind">BusOpKind</a></li>
 <li><a href="#sim-BusTraceEntry">BusTraceEntry</a></li>
+<li><a href="#sim-FaultPolicy">FaultPolicy</a></li>
 <li><a href="#sim-SimBus">SimBus</a></li>
+<li><a href="#sim-SimBus-clear_faults">SimBus::clear_faults</a></li>
+<li><a href="#sim-SimBus-from_device">SimBus::from_device</a></li>
+<li><a href="#sim-SimBus-mark_rc">SimBus::mark_rc</a></li>
 <li><a href="#sim-SimBus-mark_ro">SimBus::mark_ro</a></li>
 <li><a href="#sim-SimBus-mark_w1c">SimBus::mark_w1c</a></li>
+<li><a href="#sim-SimBus-mark_w1s">SimBus::mark_w1s</a></li>
 <li><a href="#sim-SimBus-new">SimBus::new</a></li>
+<li><a href="#sim-SimBus-on_read">SimBus::on_read</a></li>
+<li><a href="#sim-SimBus-on_write">SimBus::on_write</a></li>
 <li><a href="#sim-SimBus-seed_u32">SimBus::seed_u32</a></li>
+<li><a href="#sim-SimBus-set_fault">SimBus::set_fault</a></li>
+<li><a href="#sim-SimBus-watch">SimBus::watch</a></li>
+<li><a href="#sim-SimBus-watchpoints_hit">SimBus::watchpoints_hit</a></li>
 </ol></div>
 <div class="pkg-group"><a class="pkg-link" href="#svd-top">svd</a><ol>
+<li><a href="#svd-PacConfig">PacConfig</a></li>
+<li><a href="#svd-RegTransform">RegTransform</a></li>
 <li><a href="#svd-SvdDevice">SvdDevice</a></li>
+<li><a href="#svd-SvdEnumValue">SvdEnumValue</a></li>
 <li><a href="#svd-SvdField">SvdField</a></li>
+<li><a href="#svd-SvdInterrupt">SvdInterrupt</a></li>
 <li><a href="#svd-SvdPeripheral">SvdPeripheral</a></li>
 <li><a href="#svd-SvdRegister">SvdRegister</a></li>
+<li><a href="#svd-apply_transforms">apply_transforms</a></li>
+<li><a href="#svd-format_bit_ruler">format_bit_ruler</a></li>
 <li><a href="#svd-generate_pac">generate_pac</a></li>
+<li><a href="#svd-parse_ipxact">parse_ipxact</a></li>
 <li><a href="#svd-parse_svd">parse_svd</a></li>
+<li><a href="#svd-sim_from_device">sim_from_device</a></li>
 <li><a href="#svd-svdgen_cli_spec">svdgen_cli_spec</a></li>
+<li><a href="#svd-PacConfig-default">PacConfig::default</a></li>
+<li><a href="#svd-PacConfig-merge">PacConfig::merge</a></li>
 </ol></div>
 <div class="pkg-group"><a class="pkg-link" href="#codegen-top">codegen</a><ol>
 <li><a href="#codegen-compile_source">compile_source</a></li>
@@ -147,7 +259,11 @@
 </ol></div>
 <div class="pkg-group"><a class="pkg-link" href="#laws-top">laws</a><ol>
 <li><a href="#laws-law_bitfield_bounds">law_bitfield_bounds</a></li>
+<li><a href="#laws-law_disjoint_fields_non_interference">law_disjoint_fields_non_interference</a></li>
+<li><a href="#laws-law_field_extract_insert_roundtrip">law_field_extract_insert_roundtrip</a></li>
+<li><a href="#laws-law_pod_fields_compact">law_pod_fields_compact</a></li>
 <li><a href="#laws-law_reg_aligned_4">law_reg_aligned_4</a></li>
+<li><a href="#laws-law_reg_array_stride_in_bounds">law_reg_array_stride_in_bounds</a></li>
 <li><a href="#laws-law_reg_disjoint">law_reg_disjoint</a></li>
 <li><a href="#laws-law_region_containment">law_region_containment</a></li>
 <li><a href="#laws-law_w1c_non_negative">law_w1c_non_negative</a></li>
@@ -160,28 +276,56 @@
           <p class="eyebrow" data-l="en">API reference</p><p class="eyebrow" data-l="zh">API 参考</p>
           <h1><span data-l="en">Every public entry</span><span data-l="zh">全部公开条目</span></h1>
           <p data-l="en">Generated from each package's interface file and its <code>///</code> doc comments. Doc comments in the entries are the English source text; navigation and notes are bilingual.</p><p data-l="zh">由各包的接口文件与 <code>///</code> 文档注释生成。条目中的说明保留源码的英文原文，导航与提示为双语。</p>
-          <span class="api-count">7 packages · 55 public items · v0.2.3</span>
+          <span class="api-count">8 packages · 152 public items · v0.3.0</span>
         </div>
         <section class="api-pkg" id="moonreg-top">
   <div class="api-pkg-head"><h2>moonreg</h2><span class="api-route">moonbitstack/moonreg</span></div>
   <p class="api-intro-line">Umbrella package: the four workflow functions in one import plus re-exports of every shared register, bus, field and SVD type.</p>
   <h4 class="api-group">Values</h4>
+<div class="api-entry" id="moonreg-apply_transforms">
+  <h3><span class="kind">fn</span>apply_transforms</h3>
+  <pre class="api-sig">pub fn apply_transforms(@svd.SvdDevice, ArrayView[@svd.RegTransform]) -&gt; @svd.SvdDevice</pre>
+<p>Apply a sequence of <code>RegTransform</code> passes to an <code>SvdDevice</code> without mutating the input.</p></div>
+<div class="api-entry" id="moonreg-format_bit_ruler">
+  <h3><span class="kind">fn</span>format_bit_ruler</h3>
+  <pre class="api-sig">pub fn format_bit_ruler(@svd.SvdRegister) -&gt; String</pre>
+<p>Render an ASCII bit-ruler doc comment line for <code>reg</code>, e.g. <code>/// |31..16 RSVD|15..8 DIV|7..1 RSVD|0 EN|</code>.</p></div>
 <div class="api-entry" id="moonreg-generate_pac">
   <h3><span class="kind">fn</span>generate_pac</h3>
-  <pre class="api-sig">pub fn generate_pac(@svd.SvdDevice) -&gt; String</pre>
-<p>Generate MoonBit Peripheral Access Crate source from an <code>SvdDevice</code>: a <code>pub let</code> base address per peripheral, a typed <code>Reg</code> constructor per register, and a <code>Field</code> binding per bit field.</p></div>
+  <pre class="api-sig">pub fn generate_pac(@svd.SvdDevice, config? : @svd.PacConfig) -&gt; String</pre>
+<p>Generate MoonBit Peripheral Access Crate source from an <code>SvdDevice</code>: a <code>pub let</code> base address per peripheral, ASCII bit-ruler docs, typed <code>Reg[Access, T]</code> and <code>RegArray[Access, T]</code> constructors, <code>Field</code> bindings, enumerated value constants, reset values, and interrupt numbers.</p></div>
+<div class="api-entry" id="moonreg-parse_ipxact">
+  <h3><span class="kind">fn</span>parse_ipxact</h3>
+  <pre class="api-sig">pub fn parse_ipxact(String) -&gt; @svd.SvdDevice raise @spec.Refused</pre>
+<p>Parse an IEEE 1685 IP-XACT XML memory map into the shared <code>SvdDevice</code> model. Accepts both <code>ipxact:</code> and <code>spirit:</code> namespace-prefixed element names.</p></div>
 <div class="api-entry" id="moonreg-parse_svd">
   <h3><span class="kind">fn</span>parse_svd</h3>
   <pre class="api-sig">pub fn parse_svd(String) -&gt; @svd.SvdDevice raise @spec.Refused</pre>
-<p>Parse CMSIS-SVD XML text into an <code>SvdDevice</code>, reading peripherals, registers, access kinds, and bit fields. Malformed XML raises <code>Refused::SvdParse</code>.</p></div>
+<p>Parse CMSIS-SVD v1.3 XML text into an <code>SvdDevice</code>, resolving <code>derivedFrom</code> peripheral inheritance, <code>&lt;dim&gt;</code> arrays, <code>&lt;cluster&gt;</code> offsets, <code>&lt;interrupt&gt;</code>, <code>&lt;resetValue&gt;</code>, <code>&lt;modifiedWriteValues&gt;</code>, and <code>&lt;enumeratedValues&gt;</code>.</p></div>
+<div class="api-entry" id="moonreg-read_fifo_slice">
+  <h3><span class="kind">fn</span>read_fifo_slice</h3>
+  <pre class="api-sig">pub fn read_fifo_slice(&amp;@spec.MmioBus, UInt64, @slice.MutByteSlice) -&gt; Unit raise @spec.Refused</pre>
+<p>Burst-read bytes from an MMIO FIFO data register at <code>addr</code> into <code>dst</code>.</p></div>
+<div class="api-entry" id="moonreg-sim_from_device">
+  <h3><span class="kind">fn</span>sim_from_device</h3>
+  <pre class="api-sig">pub fn sim_from_device(@svd.SvdDevice, String) -&gt; @sim.SimBus raise @spec.Refused</pre>
+<p>Initialize a <code>SimBus</code> directly from an <code>SvdDevice</code> peripheral's reset values and access semantics (<code>ro</code>, <code>w1c</code>, <code>w1s</code>, <code>rc</code>).</p></div>
 <div class="api-entry" id="moonreg-svdgen_cli_spec">
   <h3><span class="kind">fn</span>svdgen_cli_spec</h3>
   <pre class="api-sig">pub fn svdgen_cli_spec() -&gt; @mooncli.Spec</pre>
 <p>Command-line specification for <code>svdgen</code>: one required positional input path naming the <code>.svd</code> file to read.</p></div>
+<div class="api-entry" id="moonreg-verify_fields_smt">
+  <h3><span class="kind">fn</span>verify_fields_smt</h3>
+  <pre class="api-sig">pub fn verify_fields_smt(ArrayView[(String, Int32, Int32)], word_bits? : Int32) -&gt; Bool raise @spec.Refused</pre>
+<p>Verify with an SMT solver that all <code>(name, bit_offset, bit_width)</code> bitfields are pairwise disjoint and fit inside <code>[0, word_bits)</code>.</p></div>
 <div class="api-entry" id="moonreg-verify_layout_smt">
   <h3><span class="kind">fn</span>verify_layout_smt</h3>
   <pre class="api-sig">pub fn verify_layout_smt(ArrayView[(String, Int64, Int64)], Int64) -&gt; Bool raise @spec.Refused</pre>
 <p>Verify with an SMT solver that all <code>(name, offset, size)</code> register intervals are pairwise disjoint and fit inside <code>region_size</code>.</p></div>
+<div class="api-entry" id="moonreg-write_fifo_slice">
+  <h3><span class="kind">fn</span>write_fifo_slice</h3>
+  <pre class="api-sig">pub fn write_fifo_slice(&amp;@spec.MmioBus, UInt64, BytesView) -&gt; Unit raise @spec.Refused</pre>
+<p>Burst-write bytes from <code>src</code> into an MMIO FIFO data register at <code>addr</code>.</p></div>
   <h4 class="api-group">Re-exports</h4>
 <div class="api-entry" id="moonreg-BitFlags">
   <h3><span class="kind using">re-export</span>BitFlags</h3>
@@ -213,25 +357,75 @@
   <pre class="api-sig">pub using @spec {trait CanW1C}</pre>
 <p>Capability implemented by access markers that allow clearing bits with a write-one-to-clear transfer.</p>  <p class="api-impls">Defined in <a href="#spec-CanW1C">spec.CanW1C</a>.</p>
 </div>
+<div class="api-entry" id="moonreg-CanW1S">
+  <h3><span class="kind using">re-export</span>CanW1S</h3>
+  <pre class="api-sig">pub using @spec {trait CanW1S}</pre>
+<p>Capability implemented by access markers that allow setting bits with a write-one-to-set transfer.</p>  <p class="api-impls">Defined in <a href="#spec-CanW1S">spec.CanW1S</a>.</p>
+</div>
 <div class="api-entry" id="moonreg-CanWrite">
   <h3><span class="kind using">re-export</span>CanWrite</h3>
   <pre class="api-sig">pub using @spec {trait CanWrite}</pre>
 <p>Capability implemented by access markers that allow writing a register.</p>  <p class="api-impls">Defined in <a href="#spec-CanWrite">spec.CanWrite</a>.</p>
+</div>
+<div class="api-entry" id="moonreg-CsrBus">
+  <h3><span class="kind using">re-export</span>CsrBus</h3>
+  <pre class="api-sig">pub using @spec {trait CsrBus}</pre>
+<p>Open contract for architecture Control and Status Registers (RISC-V CSRs, AArch64 system registers, x86 MSRs).</p>  <p class="api-impls">Defined in <a href="#spec-CsrBus">spec.CsrBus</a>.</p>
+</div>
+<div class="api-entry" id="moonreg-CsrOpKind">
+  <h3><span class="kind using">re-export</span>CsrOpKind</h3>
+  <pre class="api-sig">pub using @spec {type CsrOpKind}</pre>
+<p>Direction of a recorded CSR operation.</p>  <p class="api-impls">Defined in <a href="#spec-CsrOpKind">spec.CsrOpKind</a>.</p>
+</div>
+<div class="api-entry" id="moonreg-CsrReg">
+  <h3><span class="kind using">re-export</span>CsrReg</h3>
+  <pre class="api-sig">pub using @spec {type CsrReg}</pre>
+<p>Phantom-typed handle for a single architecture CSR.</p>  <p class="api-impls">Defined in <a href="#spec-CsrReg">spec.CsrReg</a>.</p>
+</div>
+<div class="api-entry" id="moonreg-CsrTraceEntry">
+  <h3><span class="kind using">re-export</span>CsrTraceEntry</h3>
+  <pre class="api-sig">pub using @spec {type CsrTraceEntry}</pre>
+<p>One CSR access recorded by <code>SimCsrBus</code>.</p>  <p class="api-impls">Defined in <a href="#spec-CsrTraceEntry">spec.CsrTraceEntry</a>.</p>
+</div>
+<div class="api-entry" id="moonreg-DmaRing">
+  <h3><span class="kind using">re-export</span>DmaRing</h3>
+  <pre class="api-sig">pub using @spec {type DmaRing}</pre>
+<p>Zero-copy DMA descriptor ring backed by <code>@moonvar.MutByteSlice</code>.</p>  <p class="api-impls">Defined in <a href="#spec-DmaRing">spec.DmaRing</a>.</p>
+</div>
+<div class="api-entry" id="moonreg-FaultPolicy">
+  <h3><span class="kind using">re-export</span>FaultPolicy</h3>
+  <pre class="api-sig">pub using @sim {type FaultPolicy}</pre>
+<p>Deterministic hardware fault injection policy for <code>SimBus</code>.</p>  <p class="api-impls">Defined in <a href="#sim-FaultPolicy">sim.FaultPolicy</a>.</p>
 </div>
 <div class="api-entry" id="moonreg-Field">
   <h3><span class="kind using">re-export</span>Field</h3>
   <pre class="api-sig">pub using @spec {type Field}</pre>
 <p>Multi-bit field at <code>offset</code> and <code>width</code> bits inside a 32-bit register.</p>  <p class="api-impls">Defined in <a href="#spec-Field">spec.Field</a>.</p>
 </div>
+<div class="api-entry" id="moonreg-FieldValue">
+  <h3><span class="kind using">re-export</span>FieldValue</h3>
+  <pre class="api-sig">pub using @spec {type FieldValue}</pre>
+<p>Masked value update for one or more fields combined with <code>+</code>.</p>  <p class="api-impls">Defined in <a href="#spec-FieldValue">spec.FieldValue</a>.</p>
+</div>
 <div class="api-entry" id="moonreg-MmioBus">
   <h3><span class="kind using">re-export</span>MmioBus</h3>
   <pre class="api-sig">pub using @spec {trait MmioBus}</pre>
 <p>Open contract for a memory-mapped bus: native volatile memory, a deterministic test bus, a debug probe, or a custom transport. Register handles take any implementation by reference, so a driver written against <code>Reg</code> never changes.</p>  <p class="api-impls">Defined in <a href="#spec-MmioBus">spec.MmioBus</a>.</p>
 </div>
+<div class="api-entry" id="moonreg-PacConfig">
+  <h3><span class="kind using">re-export</span>PacConfig</h3>
+  <pre class="api-sig">pub using @svd {type PacConfig}</pre>
+<p>Configuration controlling PAC code generation, merged via <code>@moonknob.Merge</code>.</p>  <p class="api-impls">Defined in <a href="#svd-PacConfig">svd.PacConfig</a>.</p>
+</div>
 <div class="api-entry" id="moonreg-ReadOnly">
   <h3><span class="kind using">re-export</span>ReadOnly</h3>
   <pre class="api-sig">pub using @spec {type ReadOnly}</pre>
 <p>Phantom access marker for registers that can be read but not written, such as a status register.</p>  <p class="api-impls">Defined in <a href="#spec-ReadOnly">spec.ReadOnly</a>.</p>
+</div>
+<div class="api-entry" id="moonreg-ReadToClear">
+  <h3><span class="kind using">re-export</span>ReadToClear</h3>
+  <pre class="api-sig">pub using @spec {type ReadToClear}</pre>
+<p>Phantom access marker for read-to-clear registers: reading clears latched status bits on the hardware side.</p>  <p class="api-impls">Defined in <a href="#spec-ReadToClear">spec.ReadToClear</a>.</p>
 </div>
 <div class="api-entry" id="moonreg-ReadWrite">
   <h3><span class="kind using">re-export</span>ReadWrite</h3>
@@ -241,42 +435,77 @@
 <div class="api-entry" id="moonreg-Refused">
   <h3><span class="kind using">re-export</span>Refused</h3>
   <pre class="api-sig">pub using @spec {type Refused}</pre>
-<p>Every way a register access or layout check can be refused: an offset outside its bounded window, a misaligned transfer, overlapping register slots, a rejected SMT layout, or malformed SVD input.</p>  <p class="api-impls">Defined in <a href="#spec-Refused">spec.Refused</a>.</p>
+<p>Every way a register access or layout check can be refused: an offset outside its bounded window, a misaligned transfer, overlapping register slots, a rejected SMT layout, malformed SVD/IP-XACT input, or an injected bus fault.</p>  <p class="api-impls">Defined in <a href="#spec-Refused">spec.Refused</a>.</p>
 </div>
 <div class="api-entry" id="moonreg-Reg">
   <h3><span class="kind using">re-export</span>Reg</h3>
   <pre class="api-sig">pub using @spec {type Reg}</pre>
-<p>Phantom-typed 32-bit MMIO register handle.</p>  <p class="api-impls">Defined in <a href="#spec-Reg">spec.Reg</a>.</p>
+<p>Phantom-typed, width-generic MMIO register handle.</p>  <p class="api-impls">Defined in <a href="#spec-Reg">spec.Reg</a>.</p>
+</div>
+<div class="api-entry" id="moonreg-RegArray">
+  <h3><span class="kind using">re-export</span>RegArray</h3>
+  <pre class="api-sig">pub using @spec {type RegArray}</pre>
+<p>Bounds-checked strided array of homogeneous registers inside a <code>BoundedRegion</code>, such as DMA channels, GPIO banks, or PLIC priority tables.</p>  <p class="api-impls">Defined in <a href="#spec-RegArray">spec.RegArray</a>.</p>
+</div>
+<div class="api-entry" id="moonreg-RegTransform">
+  <h3><span class="kind using">re-export</span>RegTransform</h3>
+  <pre class="api-sig">pub using @svd {type RegTransform}</pre>
+<p>Declarative transformation pass applied to an <code>SvdDevice</code> before PAC emission.</p>  <p class="api-impls">Defined in <a href="#svd-RegTransform">svd.RegTransform</a>.</p>
+</div>
+<div class="api-entry" id="moonreg-RegWord">
+  <h3><span class="kind using">re-export</span>RegWord</h3>
+  <pre class="api-sig">pub using @spec {trait RegWord}</pre>
+<p>Width-generic register word contract dispatching typed reads and writes over any <code>MmioBus</code> (<code>Byte</code>, <code>UInt16</code>, <code>UInt32</code>, <code>UInt64</code>).</p>  <p class="api-impls">Defined in <a href="#spec-RegWord">spec.RegWord</a>.</p>
 </div>
 <div class="api-entry" id="moonreg-SimBus">
   <h3><span class="kind using">re-export</span>SimBus</h3>
   <pre class="api-sig">pub using @sim {type SimBus}</pre>
-<p>Four-target deterministic in-memory MMIO bus. Memory is a sparse word map inside a bounded region; read-only and write-one-to-clear addresses can be marked, and every transfer is appended to <code>trace</code>.</p>  <p class="api-impls">Defined in <a href="#sim-SimBus">sim.SimBus</a>.</p>
+<p>Four-target deterministic in-memory MMIO bus. Memory is a sparse word map inside a bounded region with read-only, W1C, W1S, RC semantics, dynamic hooks, watchpoints, fault injection, and a complete transfer trace.</p>  <p class="api-impls">Defined in <a href="#sim-SimBus">sim.SimBus</a>.</p>
+</div>
+<div class="api-entry" id="moonreg-SimCsrBus">
+  <h3><span class="kind using">re-export</span>SimCsrBus</h3>
+  <pre class="api-sig">pub using @spec {type SimCsrBus}</pre>
+<p>Deterministic in-memory CSR bus for unit testing RISC-V/ARM system code.</p>  <p class="api-impls">Defined in <a href="#spec-SimCsrBus">spec.SimCsrBus</a>.</p>
 </div>
 <div class="api-entry" id="moonreg-SvdDevice">
   <h3><span class="kind using">re-export</span>SvdDevice</h3>
   <pre class="api-sig">pub using @svd {type SvdDevice}</pre>
-<p>Parsed CMSIS-SVD device: name and peripherals.</p>  <p class="api-impls">Defined in <a href="#svd-SvdDevice">svd.SvdDevice</a>.</p>
+<p>Parsed CMSIS-SVD or IEEE 1685 IP-XACT device model.</p>  <p class="api-impls">Defined in <a href="#svd-SvdDevice">svd.SvdDevice</a>.</p>
+</div>
+<div class="api-entry" id="moonreg-SvdEnumValue">
+  <h3><span class="kind using">re-export</span>SvdEnumValue</h3>
+  <pre class="api-sig">pub using @svd {type SvdEnumValue}</pre>
+<p>One named enumerated value for an SVD register field.</p>  <p class="api-impls">Defined in <a href="#svd-SvdEnumValue">svd.SvdEnumValue</a>.</p>
 </div>
 <div class="api-entry" id="moonreg-SvdField">
   <h3><span class="kind using">re-export</span>SvdField</h3>
   <pre class="api-sig">pub using @svd {type SvdField}</pre>
-<p>One named bit field of an SVD register: name, starting bit, and width.</p>  <p class="api-impls">Defined in <a href="#svd-SvdField">svd.SvdField</a>.</p>
+<p>One named bit field of an SVD register: name, starting bit, width, description, and optional enumerated values.</p>  <p class="api-impls">Defined in <a href="#svd-SvdField">svd.SvdField</a>.</p>
+</div>
+<div class="api-entry" id="moonreg-SvdInterrupt">
+  <h3><span class="kind using">re-export</span>SvdInterrupt</h3>
+  <pre class="api-sig">pub using @svd {type SvdInterrupt}</pre>
+<p>One SVD interrupt vector entry on a peripheral.</p>  <p class="api-impls">Defined in <a href="#svd-SvdInterrupt">svd.SvdInterrupt</a>.</p>
 </div>
 <div class="api-entry" id="moonreg-SvdPeripheral">
   <h3><span class="kind using">re-export</span>SvdPeripheral</h3>
   <pre class="api-sig">pub using @svd {type SvdPeripheral}</pre>
-<p>One SVD peripheral: name, base address, and registers.</p>  <p class="api-impls">Defined in <a href="#svd-SvdPeripheral">svd.SvdPeripheral</a>.</p>
+<p>One SVD peripheral: name, base address, optional <code>derivedFrom</code>, interrupts, and registers.</p>  <p class="api-impls">Defined in <a href="#svd-SvdPeripheral">svd.SvdPeripheral</a>.</p>
 </div>
 <div class="api-entry" id="moonreg-SvdRegister">
   <h3><span class="kind using">re-export</span>SvdRegister</h3>
   <pre class="api-sig">pub using @svd {type SvdRegister}</pre>
-<p>One SVD register: name, byte offset from its peripheral base, access string, and its fields.</p>  <p class="api-impls">Defined in <a href="#svd-SvdRegister">svd.SvdRegister</a>.</p>
+<p>One SVD register: name, byte offset from its peripheral base, bit size, reset value, access kind, modified-write action, array dim metadata, description, and bit fields.</p>  <p class="api-impls">Defined in <a href="#svd-SvdRegister">svd.SvdRegister</a>.</p>
 </div>
 <div class="api-entry" id="moonreg-Write1ToClear">
   <h3><span class="kind using">re-export</span>Write1ToClear</h3>
   <pre class="api-sig">pub using @spec {type Write1ToClear}</pre>
-<p>Phantom access marker for write-one-to-clear registers: writing a 1 clears the matching bit, while writing a 0 leaves it unchanged, as on interrupt status registers.</p>  <p class="api-impls">Defined in <a href="#spec-Write1ToClear">spec.Write1ToClear</a>.</p>
+<p>Phantom access marker for write-one-to-clear registers: writing a 1 clears the matching bit, while writing a 0 leaves it unchanged.</p>  <p class="api-impls">Defined in <a href="#spec-Write1ToClear">spec.Write1ToClear</a>.</p>
+</div>
+<div class="api-entry" id="moonreg-Write1ToSet">
+  <h3><span class="kind using">re-export</span>Write1ToSet</h3>
+  <pre class="api-sig">pub using @spec {type Write1ToSet}</pre>
+<p>Phantom access marker for write-one-to-set registers: writing a 1 sets the matching bit, while writing a 0 leaves it unchanged.</p>  <p class="api-impls">Defined in <a href="#spec-Write1ToSet">spec.Write1ToSet</a>.</p>
 </div>
 <div class="api-entry" id="moonreg-WriteOnly">
   <h3><span class="kind using">re-export</span>WriteOnly</h3>
@@ -303,6 +532,44 @@ base : UInt64
 size : UInt64
 }</pre>
 <p>Spatially bounded MMIO peripheral window starting at <code>base</code> and spanning <code>size</code> bytes. Offsets are checked against the window before any bus transfer.</p></div>
+<div class="api-entry" id="spec-CsrOpKind">
+  <h3><span class="kind ty">enum</span>CsrOpKind</h3>
+  <pre class="api-sig">pub(all) enum CsrOpKind {
+Read
+Write
+SetBits
+ClearBits
+}</pre>
+<p>Direction of a recorded CSR operation.</p></div>
+<div class="api-entry" id="spec-CsrReg">
+  <h3><span class="kind ty">type</span>CsrReg</h3>
+  <pre class="api-sig">pub struct CsrReg[Access, T] {
+csr : UInt32
+access : Access
+witness : T
+}</pre>
+<p>Phantom-typed handle for a single architecture CSR.</p></div>
+<div class="api-entry" id="spec-CsrTraceEntry">
+  <h3><span class="kind ty">type</span>CsrTraceEntry</h3>
+  <pre class="api-sig">pub(all) struct CsrTraceEntry {
+op : CsrOpKind
+csr : UInt32
+value : UInt64
+prev : UInt64
+}</pre>
+<p>One CSR access recorded by <code>SimCsrBus</code>.</p></div>
+<div class="api-entry" id="spec-DmaRing">
+  <h3><span class="kind ty">type</span>DmaRing</h3>
+  <pre class="api-sig">pub struct DmaRing[T] {
+buf : @slice.MutByteSlice
+capacity : Int32
+stride : Int32
+mut head : Int32
+mut tail : Int32
+mut count : Int32
+marker : T?
+}</pre>
+<p>Zero-copy DMA descriptor ring backed by <code>@moonvar.MutByteSlice</code>.</p></div>
 <div class="api-entry" id="spec-Field">
   <h3><span class="kind ty">type</span>Field</h3>
   <pre class="api-sig">pub(all) struct Field {
@@ -310,12 +577,27 @@ offset : Int32
 width : Int32
 }</pre>
 <p>Multi-bit field at <code>offset</code> and <code>width</code> bits inside a 32-bit register.</p></div>
+<div class="api-entry" id="spec-FieldValue">
+  <h3><span class="kind ty">type</span>FieldValue</h3>
+  <pre class="api-sig">pub(all) struct FieldValue {
+mask : UInt32
+value : UInt32
+}</pre>
+<p>Masked value update for one or more fields combined with <code>+</code>.</p>  <p class="api-impls">Implements <code>Add</code>.</p>
+</div>
 <div class="api-entry" id="spec-ReadOnly">
   <h3><span class="kind ty">enum</span>ReadOnly</h3>
   <pre class="api-sig">pub(all) enum ReadOnly {
 ReadOnly
 }</pre>
 <p>Phantom access marker for registers that can be read but not written, such as a status register.</p>  <p class="api-impls">Implements <code>CanRead</code>, <code>Default</code>.</p>
+</div>
+<div class="api-entry" id="spec-ReadToClear">
+  <h3><span class="kind ty">enum</span>ReadToClear</h3>
+  <pre class="api-sig">pub(all) enum ReadToClear {
+ReadToClear
+}</pre>
+<p>Phantom access marker for read-to-clear registers: reading clears latched status bits on the hardware side.</p>  <p class="api-impls">Implements <code>CanRead</code>, <code>Default</code>.</p>
 </div>
 <div class="api-entry" id="spec-ReadWrite">
   <h3><span class="kind ty">enum</span>ReadWrite</h3>
@@ -326,17 +608,44 @@ ReadWrite
 </div>
 <div class="api-entry" id="spec-Reg">
   <h3><span class="kind ty">type</span>Reg</h3>
-  <pre class="api-sig">pub struct Reg[Access] {
+  <pre class="api-sig">pub struct Reg[Access, T] {
 addr : UInt64
 access : Access
+witness : T
 }</pre>
-<p>Phantom-typed 32-bit MMIO register handle.</p></div>
+<p>Phantom-typed, width-generic MMIO register handle.</p></div>
+<div class="api-entry" id="spec-RegArray">
+  <h3><span class="kind ty">type</span>RegArray</h3>
+  <pre class="api-sig">pub struct RegArray[Access, T] {
+region : BoundedRegion
+base_offset : UInt64
+stride : UInt64
+len : Int32
+access : Access
+witness : T
+}</pre>
+<p>Bounds-checked strided array of homogeneous registers inside a <code>BoundedRegion</code>, such as DMA channels, GPIO banks, or PLIC priority tables.</p></div>
+<div class="api-entry" id="spec-SimCsrBus">
+  <h3><span class="kind ty">type</span>SimCsrBus</h3>
+  <pre class="api-sig">pub struct SimCsrBus {
+regs : Map[UInt32, UInt64]
+trace : Array[CsrTraceEntry]
+}</pre>
+<p>Deterministic in-memory CSR bus for unit testing RISC-V/ARM system code.</p>  <p class="api-impls">Implements <code>CsrBus</code>.</p>
+</div>
 <div class="api-entry" id="spec-Write1ToClear">
   <h3><span class="kind ty">enum</span>Write1ToClear</h3>
   <pre class="api-sig">pub(all) enum Write1ToClear {
 Write1ToClear
 }</pre>
-<p>Phantom access marker for write-one-to-clear registers: writing a 1 clears the matching bit, while writing a 0 leaves it unchanged, as on interrupt status registers.</p>  <p class="api-impls">Implements <code>CanRead</code>, <code>CanW1C</code>, <code>Default</code>.</p>
+<p>Phantom access marker for write-one-to-clear registers: writing a 1 clears the matching bit, while writing a 0 leaves it unchanged.</p>  <p class="api-impls">Implements <code>CanRead</code>, <code>CanW1C</code>, <code>Default</code>.</p>
+</div>
+<div class="api-entry" id="spec-Write1ToSet">
+  <h3><span class="kind ty">enum</span>Write1ToSet</h3>
+  <pre class="api-sig">pub(all) enum Write1ToSet {
+Write1ToSet
+}</pre>
+<p>Phantom access marker for write-one-to-set registers: writing a 1 sets the matching bit, while writing a 0 leaves it unchanged.</p>  <p class="api-impls">Implements <code>CanRead</code>, <code>CanW1S</code>, <code>Default</code>.</p>
 </div>
 <div class="api-entry" id="spec-WriteOnly">
   <h3><span class="kind ty">enum</span>WriteOnly</h3>
@@ -354,8 +663,11 @@ Unaligned(offset~ : UInt64, align~ : Int32)
 Overlap(String)
 SmtRejected(String)
 SvdParse(String)
+Timeout(addr~ : UInt64)
+DecodeError(addr~ : UInt64)
+BusFault(String)
 }</pre>
-<p>Every way a register access or layout check can be refused: an offset outside its bounded window, a misaligned transfer, overlapping register slots, a rejected SMT layout, or malformed SVD input.</p>  <p class="api-impls">Implements <code>Show</code>.</p>
+<p>Every way a register access or layout check can be refused: an offset outside its bounded window, a misaligned transfer, overlapping register slots, a rejected SMT layout, malformed SVD/IP-XACT input, or an injected bus fault.</p>  <p class="api-impls">Implements <code>Show</code>.</p>
 </div>
   <h4 class="api-group">Traits</h4>
 <div class="api-entry" id="spec-CanRead">
@@ -372,6 +684,13 @@ SvdParse(String)
     <li><code>fn allow_w1c(Self) -&gt; Bool</code></li>
   </ul>
 <p>Capability implemented by access markers that allow clearing bits with a write-one-to-clear transfer.</p></div>
+<div class="api-entry" id="spec-CanW1S">
+  <h3><span class="kind trait">trait</span>CanW1S</h3>
+  <pre class="api-sig">pub(open) trait CanW1S {</pre>
+  <ul class="api-members">
+    <li><code>fn allow_w1s(Self) -&gt; Bool</code></li>
+  </ul>
+<p>Capability implemented by access markers that allow setting bits with a write-one-to-set transfer.</p></div>
 <div class="api-entry" id="spec-CanWrite">
   <h3><span class="kind trait">trait</span>CanWrite</h3>
   <pre class="api-sig">pub(open) trait CanWrite {</pre>
@@ -379,6 +698,16 @@ SvdParse(String)
     <li><code>fn allow_write(Self) -&gt; Bool</code></li>
   </ul>
 <p>Capability implemented by access markers that allow writing a register.</p></div>
+<div class="api-entry" id="spec-CsrBus">
+  <h3><span class="kind trait">trait</span>CsrBus</h3>
+  <pre class="api-sig">pub(open) trait CsrBus {</pre>
+  <ul class="api-members">
+    <li><code>fn csr_read(Self, UInt32) -&gt; UInt64 raise Refused</code></li>
+    <li><code>fn csr_write(Self, UInt32, UInt64) -&gt; Unit raise Refused</code></li>
+    <li><code>fn csr_set_bits(Self, UInt32, UInt64) -&gt; UInt64 raise Refused</code></li>
+    <li><code>fn csr_clear_bits(Self, UInt32, UInt64) -&gt; UInt64 raise Refused</code></li>
+  </ul>
+<p>Open contract for architecture Control and Status Registers (RISC-V CSRs, AArch64 system registers, x86 MSRs).</p></div>
 <div class="api-entry" id="spec-MmioBus">
   <h3><span class="kind trait">trait</span>MmioBus</h3>
   <pre class="api-sig">pub(open) trait MmioBus {</pre>
@@ -393,20 +722,59 @@ SvdParse(String)
     <li><code>fn write_u64(Self, UInt64, UInt64) -&gt; Unit raise Refused</code></li>
   </ul>
 <p>Open contract for a memory-mapped bus: native volatile memory, a deterministic test bus, a debug probe, or a custom transport. Register handles take any implementation by reference, so a driver written against <code>Reg</code> never changes.</p></div>
+<div class="api-entry" id="spec-RegWord">
+  <h3><span class="kind trait">trait</span>RegWord</h3>
+  <pre class="api-sig">pub(open) trait RegWord {</pre>
+  <ul class="api-members">
+    <li><code>fn byte_width(Self) -&gt; Int32</code></li>
+    <li><code>fn read_bus(Self, &amp;MmioBus, UInt64) -&gt; Self raise Refused</code></li>
+    <li><code>fn write_bus(Self, &amp;MmioBus, UInt64, Self) -&gt; Unit raise Refused</code></li>
+    <li><code>fn to_u64(Self) -&gt; UInt64</code></li>
+    <li><code>fn from_u64(Self, UInt64) -&gt; Self</code></li>
+  </ul>
+<p>Width-generic register word contract dispatching typed reads and writes over any <code>MmioBus</code> (<code>Byte</code>, <code>UInt16</code>, <code>UInt32</code>, <code>UInt64</code>).</p></div>
   <h4 class="api-group">Values</h4>
+<div class="api-entry" id="spec-read_fifo_slice">
+  <h3><span class="kind">fn</span>read_fifo_slice</h3>
+  <pre class="api-sig">pub fn read_fifo_slice(&amp;MmioBus, UInt64, @slice.MutByteSlice) -&gt; Unit raise Refused</pre>
+<p>Burst-read bytes from an MMIO FIFO data register at <code>addr</code> into <code>dst</code>.</p></div>
+<div class="api-entry" id="spec-verify_fields_smt">
+  <h3><span class="kind">fn</span>verify_fields_smt</h3>
+  <pre class="api-sig">pub fn verify_fields_smt(ArrayView[(String, Int32, Int32)], word_bits? : Int32) -&gt; Bool raise Refused</pre>
+<p>Verify with an SMT solver that all <code>(name, bit_offset, bit_width)</code> bitfields are pairwise disjoint and fit inside <code>[0, word_bits)</code>.</p></div>
 <div class="api-entry" id="spec-verify_layout_smt">
   <h3><span class="kind">fn</span>verify_layout_smt</h3>
   <pre class="api-sig">pub fn verify_layout_smt(ArrayView[(String, Int64, Int64)], Int64) -&gt; Bool raise Refused</pre>
 <p>Verify with an SMT solver that all <code>(name, offset, size)</code> register intervals are pairwise disjoint and fit inside <code>region_size</code>.</p></div>
+<div class="api-entry" id="spec-write_fifo_slice">
+  <h3><span class="kind">fn</span>write_fifo_slice</h3>
+  <pre class="api-sig">pub fn write_fifo_slice(&amp;MmioBus, UInt64, BytesView) -&gt; Unit raise Refused</pre>
+<p>Burst-write bytes from <code>src</code> into an MMIO FIFO data register at <code>addr</code>.</p></div>
   <h4 class="api-group">Methods</h4>
 <div class="api-entry" id="spec-BitFlags-bit">
   <h3><span class="kind">method</span>BitFlags::bit</h3>
   <pre class="api-sig">pub fn BitFlags::bit(Self, Int32) -&gt; Bool</pre>
 <p>Test whether bit <code>index</code> (<code>0..31</code>) is set (<code>flags[bit]</code>).</p></div>
+<div class="api-entry" id="spec-BitFlags-complement">
+  <h3><span class="kind">method</span>BitFlags::complement</h3>
+  <pre class="api-sig">pub fn BitFlags::complement(Self) -&gt; Self</pre>
+<p>Return the bitwise complement of these flags.</p></div>
+<div class="api-entry" id="spec-BitFlags-empty">
+  <h3><span class="kind">method</span>BitFlags::empty</h3>
+  <pre class="api-sig">pub fn BitFlags::empty() -&gt; Self</pre>
+<p>Empty flag set (no bits set).</p></div>
 <div class="api-entry" id="spec-BitFlags-has">
   <h3><span class="kind">method</span>BitFlags::has</h3>
   <pre class="api-sig">pub fn BitFlags::has(Self, UInt32) -&gt; Bool</pre>
 <p>Whether every bit set in <code>mask</code> is also set in <code>self</code>.</p></div>
+<div class="api-entry" id="spec-BitFlags-intersects">
+  <h3><span class="kind">method</span>BitFlags::intersects</h3>
+  <pre class="api-sig">pub fn BitFlags::intersects(Self, Self) -&gt; Bool</pre>
+<p>Whether <code>self</code> and <code>other</code> share at least one set bit.</p></div>
+<div class="api-entry" id="spec-BitFlags-is_empty">
+  <h3><span class="kind">method</span>BitFlags::is_empty</h3>
+  <pre class="api-sig">pub fn BitFlags::is_empty(Self) -&gt; Bool</pre>
+<p>Whether no bits are set.</p></div>
 <div class="api-entry" id="spec-BitFlags-of">
   <h3><span class="kind">method</span>BitFlags::of</h3>
   <pre class="api-sig">pub fn BitFlags::of(UInt32) -&gt; Self</pre>
@@ -431,6 +799,66 @@ SvdParse(String)
   <h3><span class="kind">method</span>BoundedRegion::require_offset</h3>
   <pre class="api-sig">pub fn BoundedRegion::require_offset(Self, UInt64, Int32, loc~ : SourceLoc) -&gt; UInt64</pre>
 <p>Assert <code>offset</code> is aligned and in-bounds for <code>width</code>, capturing the caller's source location so a violation aborts with the offending call site.</p></div>
+<div class="api-entry" id="spec-BoundedRegion-subregion">
+  <h3><span class="kind">method</span>BoundedRegion::subregion</h3>
+  <pre class="api-sig">pub fn BoundedRegion::subregion(Self, UInt64, UInt64) -&gt; Self raise Refused</pre>
+<p>Slice a bounded sub-window starting at <code>offset</code> and spanning <code>size</code> bytes.</p></div>
+<div class="api-entry" id="spec-CsrReg-at">
+  <h3><span class="kind">method</span>CsrReg::at</h3>
+  <pre class="api-sig">pub fn[Access : Default, T : Default] CsrReg::at(UInt32) -&gt; Self[Access, T]</pre>
+<p>Construct a phantom-typed CSR handle for register number <code>csr</code>.</p></div>
+<div class="api-entry" id="spec-CsrReg-clear_bits">
+  <h3><span class="kind">method</span>CsrReg::clear_bits</h3>
+  <pre class="api-sig">pub fn[Access : CanRead + CanWrite, T : RegWord] CsrReg::clear_bits(Self[Access, T], &amp;CsrBus, T) -&gt; T raise Refused</pre>
+<p>Atomically clear bits specified by <code>mask</code> (<code>csrrc</code>), returning the previous value.</p></div>
+<div class="api-entry" id="spec-CsrReg-read">
+  <h3><span class="kind">method</span>CsrReg::read</h3>
+  <pre class="api-sig">pub fn[Access : CanRead, T : RegWord] CsrReg::read(Self[Access, T], &amp;CsrBus) -&gt; T raise Refused</pre>
+<p>Read the CSR through <code>bus</code> (<code>csrr</code>).</p></div>
+<div class="api-entry" id="spec-CsrReg-set_bits">
+  <h3><span class="kind">method</span>CsrReg::set_bits</h3>
+  <pre class="api-sig">pub fn[Access : CanRead + CanWrite, T : RegWord] CsrReg::set_bits(Self[Access, T], &amp;CsrBus, T) -&gt; T raise Refused</pre>
+<p>Atomically set bits specified by <code>mask</code> (<code>csrrs</code>), returning the previous value.</p></div>
+<div class="api-entry" id="spec-CsrReg-write">
+  <h3><span class="kind">method</span>CsrReg::write</h3>
+  <pre class="api-sig">pub fn[Access : CanWrite, T : RegWord] CsrReg::write(Self[Access, T], &amp;CsrBus, T) -&gt; Unit raise Refused</pre>
+<p>Write <code>val</code> to the CSR through <code>bus</code> (<code>csrrw</code>).</p></div>
+<div class="api-entry" id="spec-DmaRing-capacity">
+  <h3><span class="kind">method</span>DmaRing::capacity</h3>
+  <pre class="api-sig">pub fn[T] DmaRing::capacity(Self[T]) -&gt; Int32</pre>
+<p>Maximum descriptor count this ring can hold.</p></div>
+<div class="api-entry" id="spec-DmaRing-is_empty">
+  <h3><span class="kind">method</span>DmaRing::is_empty</h3>
+  <pre class="api-sig">pub fn[T] DmaRing::is_empty(Self[T]) -&gt; Bool</pre>
+<p>Whether no descriptors are currently queued.</p></div>
+<div class="api-entry" id="spec-DmaRing-is_full">
+  <h3><span class="kind">method</span>DmaRing::is_full</h3>
+  <pre class="api-sig">pub fn[T] DmaRing::is_full(Self[T]) -&gt; Bool</pre>
+<p>Whether the ring has no free descriptor slots.</p></div>
+<div class="api-entry" id="spec-DmaRing-len">
+  <h3><span class="kind">method</span>DmaRing::len</h3>
+  <pre class="api-sig">pub fn[T] DmaRing::len(Self[T]) -&gt; Int32</pre>
+<p>Number of queued descriptors currently in the ring.</p></div>
+<div class="api-entry" id="spec-DmaRing-new">
+  <h3><span class="kind">method</span>DmaRing::new</h3>
+  <pre class="api-sig">pub fn[T] DmaRing::new(@slice.MutByteSlice, Int32, Int32) -&gt; Self[T] raise Refused</pre>
+<p>Allocate a descriptor ring over <code>buf</code> holding <code>capacity</code> slots of <code>stride</code> bytes.</p></div>
+<div class="api-entry" id="spec-DmaRing-pop_index">
+  <h3><span class="kind">method</span>DmaRing::pop_index</h3>
+  <pre class="api-sig">pub fn[T] DmaRing::pop_index(Self[T]) -&gt; Int32?</pre>
+<p>Advance the consumer tail by one slot and return the consumed slot index.</p></div>
+<div class="api-entry" id="spec-DmaRing-push">
+  <h3><span class="kind">method</span>DmaRing::push</h3>
+  <pre class="api-sig">pub fn[T : @pod.Pod] DmaRing::push(Self[T], T) -&gt; Bool raise Refused</pre>
+<p>Encode <code>item</code> into the next free slot and advance <code>head</code>. Returns <code>false</code> if full.</p></div>
+<div class="api-entry" id="spec-DmaRing-slot_view">
+  <h3><span class="kind">method</span>DmaRing::slot_view</h3>
+  <pre class="api-sig">pub fn[T] DmaRing::slot_view(Self[T], Int32) -&gt; @pod.PodView raise Refused</pre>
+<p>Return a zero-copy <code>PodView</code> over slot <code>index</code>.</p></div>
+<div class="api-entry" id="spec-Field-clear">
+  <h3><span class="kind">method</span>Field::clear</h3>
+  <pre class="api-sig">pub fn Field::clear(Self) -&gt; FieldValue</pre>
+<p>Form a <code>FieldValue</code> that clears all bits of this field to 0.</p></div>
 <div class="api-entry" id="spec-Field-extract">
   <h3><span class="kind">method</span>Field::extract</h3>
   <pre class="api-sig">pub fn Field::extract(Self, UInt32) -&gt; UInt32</pre>
@@ -439,6 +867,10 @@ SvdParse(String)
   <h3><span class="kind">method</span>Field::insert</h3>
   <pre class="api-sig">pub fn Field::insert(Self, UInt32, UInt32) -&gt; UInt32</pre>
 <p>Return <code>raw</code> with the field replaced by <code>val</code>; bits outside the field are preserved.</p></div>
+<div class="api-entry" id="spec-Field-is_set">
+  <h3><span class="kind">method</span>Field::is_set</h3>
+  <pre class="api-sig">pub fn Field::is_set(Self, UInt32) -&gt; Bool</pre>
+<p>Whether any bit of this field is non-zero in <code>raw</code>.</p></div>
 <div class="api-entry" id="spec-Field-mask">
   <h3><span class="kind">method</span>Field::mask</h3>
   <pre class="api-sig">pub fn Field::mask(Self) -&gt; UInt32</pre>
@@ -447,22 +879,162 @@ SvdParse(String)
   <h3><span class="kind">method</span>Field::new</h3>
   <pre class="api-sig">pub fn Field::new(Int32, Int32) -&gt; Self</pre>
 <p>Create a field descriptor for <code>width</code> bits starting at bit <code>offset</code>.</p></div>
+<div class="api-entry" id="spec-Field-overlaps">
+  <h3><span class="kind">method</span>Field::overlaps</h3>
+  <pre class="api-sig">pub fn Field::overlaps(Self, Self) -&gt; Bool</pre>
+<p>Whether two bitfields overlap on any bit position.</p></div>
+<div class="api-entry" id="spec-Field-val">
+  <h3><span class="kind">method</span>Field::val</h3>
+  <pre class="api-sig">pub fn Field::val(Self, UInt32) -&gt; FieldValue</pre>
+<p>Bind a raw value to this field to form a composable <code>FieldValue</code>.</p></div>
+<div class="api-entry" id="spec-FieldValue-apply">
+  <h3><span class="kind">method</span>FieldValue::apply</h3>
+  <pre class="api-sig">pub fn FieldValue::apply(Self, UInt32) -&gt; UInt32</pre>
+<p>Apply this masked update to <code>raw</code>, preserving bits outside <code>mask</code>.</p></div>
+<div class="api-entry" id="spec-FieldValue-matches_all">
+  <h3><span class="kind">method</span>FieldValue::matches_all</h3>
+  <pre class="api-sig">pub fn FieldValue::matches_all(Self, UInt32) -&gt; Bool</pre>
+<p>Whether every bit selected by <code>mask</code> in <code>raw</code> equals <code>value</code>.</p></div>
+<div class="api-entry" id="spec-FieldValue-matches_any">
+  <h3><span class="kind">method</span>FieldValue::matches_any</h3>
+  <pre class="api-sig">pub fn FieldValue::matches_any(Self, UInt32) -&gt; Bool</pre>
+<p>Whether any non-zero bit in <code>value</code> is also set in <code>raw</code>.</p></div>
+<div class="api-entry" id="spec-FieldValue-new">
+  <h3><span class="kind">method</span>FieldValue::new</h3>
+  <pre class="api-sig">pub fn FieldValue::new(UInt32, UInt32) -&gt; Self</pre>
+<p>Create a <code>FieldValue</code> from an explicit shifted <code>mask</code> and <code>value</code>.</p></div>
+<div class="api-entry" id="spec-Reg-addr">
+  <h3><span class="kind">method</span>Reg::addr</h3>
+  <pre class="api-sig">pub fn[Access, T] Reg::addr(Self[Access, T]) -&gt; UInt64</pre>
+<p>Return the absolute bus address of this register handle.</p></div>
 <div class="api-entry" id="spec-Reg-at">
   <h3><span class="kind">method</span>Reg::at</h3>
-  <pre class="api-sig">pub fn[Access : Default] Reg::at(UInt64) -&gt; Self[Access]</pre>
-<p>Construct a phantom-typed handle to the 32-bit register at <code>addr</code>. The access marker is chosen by the type annotation and exists only at compile time.</p></div>
+  <pre class="api-sig">pub fn[Access : Default, T : Default] Reg::at(UInt64) -&gt; Self[Access, T]</pre>
+<p>Construct a phantom-typed handle to the register at <code>addr</code>. Both the access marker and word width are chosen by the type annotation.</p></div>
 <div class="api-entry" id="spec-Reg-clear_bits">
   <h3><span class="kind">method</span>Reg::clear_bits</h3>
-  <pre class="api-sig">pub fn[Access : CanW1C] Reg::clear_bits(Self[Access], &amp;MmioBus, UInt32) -&gt; Unit raise Refused</pre>
+  <pre class="api-sig">pub fn[Access : CanW1C, T : RegWord] Reg::clear_bits(Self[Access, T], &amp;MmioBus, T) -&gt; Unit raise Refused</pre>
 <p>Clear the bits set in <code>mask</code> through <code>bus</code>; available only when the access marker implements <code>CanW1C</code>.</p></div>
+<div class="api-entry" id="spec-Reg-in_region">
+  <h3><span class="kind">method</span>Reg::in_region</h3>
+  <pre class="api-sig">pub fn[Access : Default, T : Default + RegWord] Reg::in_region(BoundedRegion, UInt64) -&gt; Self[Access, T] raise Refused</pre>
+<p>Construct a register handle inside <code>region</code> at <code>offset</code>, checking bounds and natural alignment for <code>T</code> up front.</p></div>
+<div class="api-entry" id="spec-Reg-is_set">
+  <h3><span class="kind">method</span>Reg::is_set</h3>
+  <pre class="api-sig">pub fn[Access : CanRead] Reg::is_set(Self[Access, UInt32], &amp;MmioBus, Field) -&gt; Bool raise Refused</pre>
+<p>Test whether any bit of <code>field</code> is non-zero in the current register value.</p></div>
+<div class="api-entry" id="spec-Reg-matches_all">
+  <h3><span class="kind">method</span>Reg::matches_all</h3>
+  <pre class="api-sig">pub fn[Access : CanRead] Reg::matches_all(Self[Access, UInt32], &amp;MmioBus, FieldValue) -&gt; Bool raise Refused</pre>
+<p>Test whether all fields in <code>vals</code> match the current register value.</p></div>
+<div class="api-entry" id="spec-Reg-matches_any">
+  <h3><span class="kind">method</span>Reg::matches_any</h3>
+  <pre class="api-sig">pub fn[Access : CanRead] Reg::matches_any(Self[Access, UInt32], &amp;MmioBus, FieldValue) -&gt; Bool raise Refused</pre>
+<p>Test whether any field mask bit in <code>vals</code> matches the current register value.</p></div>
+<div class="api-entry" id="spec-Reg-modify">
+  <h3><span class="kind">method</span>Reg::modify</h3>
+  <pre class="api-sig">pub fn[Access : CanRead + CanWrite, T : RegWord] Reg::modify(Self[Access, T], &amp;MmioBus, (T) -&gt; T) -&gt; T raise Refused</pre>
+<p>Perform a single-read, single-write read-modify-write update using closure <code>f</code>, returning the written value.</p></div>
+<div class="api-entry" id="spec-Reg-modify_fields">
+  <h3><span class="kind">method</span>Reg::modify_fields</h3>
+  <pre class="api-sig">pub fn[Access : CanRead + CanWrite] Reg::modify_fields(Self[Access, UInt32], &amp;MmioBus, FieldValue) -&gt; UInt32 raise Refused</pre>
+<p>Atomically update one or more combined <code>FieldValue</code> entries with a single bus read followed by a single bus write.</p></div>
 <div class="api-entry" id="spec-Reg-read">
   <h3><span class="kind">method</span>Reg::read</h3>
-  <pre class="api-sig">pub fn[Access : CanRead] Reg::read(Self[Access], &amp;MmioBus) -&gt; UInt32 raise Refused</pre>
+  <pre class="api-sig">pub fn[Access : CanRead, T : RegWord] Reg::read(Self[Access, T], &amp;MmioBus) -&gt; T raise Refused</pre>
 <p>Read the register through <code>bus</code>; available only when the access marker implements <code>CanRead</code>.</p></div>
+<div class="api-entry" id="spec-Reg-read_field">
+  <h3><span class="kind">method</span>Reg::read_field</h3>
+  <pre class="api-sig">pub fn[Access : CanRead] Reg::read_field(Self[Access, UInt32], &amp;MmioBus, Field) -&gt; UInt32 raise Refused</pre>
+<p>Read a single multi-bit field from a 32-bit register.</p></div>
+<div class="api-entry" id="spec-Reg-set_bits">
+  <h3><span class="kind">method</span>Reg::set_bits</h3>
+  <pre class="api-sig">pub fn[Access : CanW1S, T : RegWord] Reg::set_bits(Self[Access, T], &amp;MmioBus, T) -&gt; Unit raise Refused</pre>
+<p>Set the bits set in <code>mask</code> through <code>bus</code>; available only when the access marker implements <code>CanW1S</code>.</p></div>
 <div class="api-entry" id="spec-Reg-write">
   <h3><span class="kind">method</span>Reg::write</h3>
-  <pre class="api-sig">pub fn[Access : CanWrite] Reg::write(Self[Access], &amp;MmioBus, UInt32) -&gt; Unit raise Refused</pre>
+  <pre class="api-sig">pub fn[Access : CanWrite, T : RegWord] Reg::write(Self[Access, T], &amp;MmioBus, T) -&gt; Unit raise Refused</pre>
 <p>Write <code>val</code> to the register through <code>bus</code>; available only when the access marker implements <code>CanWrite</code>.</p></div>
+<div class="api-entry" id="spec-RegArray-at">
+  <h3><span class="kind">method</span>RegArray::at</h3>
+  <pre class="api-sig">pub fn[Access, T : RegWord] RegArray::at(Self[Access, T], Int32) -&gt; Reg[Access, T]</pre>
+<p>Index into this register array (<code>regs[idx]</code>), aborting with source location if <code>index</code> is out of bounds.</p></div>
+<div class="api-entry" id="spec-RegArray-get">
+  <h3><span class="kind">method</span>RegArray::get</h3>
+  <pre class="api-sig">pub fn[Access, T : RegWord] RegArray::get(Self[Access, T], Int32) -&gt; Reg[Access, T] raise Refused</pre>
+<p>Return the handle for element <code>index</code>, raising <code>Refused::OutOfBounds</code> if <code>index</code> is negative or <code>&gt;= len</code>.</p></div>
+<div class="api-entry" id="spec-RegArray-iter">
+  <h3><span class="kind">method</span>RegArray::iter</h3>
+  <pre class="api-sig">pub fn[Access, T] RegArray::iter(Self[Access, T]) -&gt; Iter[Reg[Access, T]]</pre>
+<p>Iterate over every element handle in order from <code>0</code> to <code>len - 1</code>.</p></div>
+<div class="api-entry" id="spec-RegArray-length">
+  <h3><span class="kind">method</span>RegArray::length</h3>
+  <pre class="api-sig">pub fn[Access, T] RegArray::length(Self[Access, T]) -&gt; Int32</pre>
+<p>Number of register elements in this array.</p></div>
+<div class="api-entry" id="spec-RegArray-new">
+  <h3><span class="kind">method</span>RegArray::new</h3>
+  <pre class="api-sig">pub fn[Access : Default, T : Default + RegWord] RegArray::new(BoundedRegion, UInt64, UInt64, Int32) -&gt; Self[Access, T] raise Refused</pre>
+<p>Construct a strided register array and validate that the first and last elements fit inside <code>region</code> and respect the natural alignment of <code>T</code>.</p></div>
+<div class="api-entry" id="spec-SimCsrBus-new">
+  <h3><span class="kind">method</span>SimCsrBus::new</h3>
+  <pre class="api-sig">pub fn SimCsrBus::new() -&gt; Self</pre>
+<p>Create an empty <code>SimCsrBus</code>.</p></div>
+<div class="api-entry" id="spec-SimCsrBus-seed">
+  <h3><span class="kind">method</span>SimCsrBus::seed</h3>
+  <pre class="api-sig">pub fn SimCsrBus::seed(Self, UInt32, UInt64) -&gt; Unit</pre>
+<p>Seed a CSR value without recording a trace entry.</p></div>
+</section>
+
+<section class="api-pkg" id="native-top">
+  <div class="api-pkg-head"><h2>native</h2><span class="api-route">moonbitstack/moonreg/native</span></div>
+  <p class="api-intro-line">Zero-overhead native bare-metal MMIO bus backed by C volatile loads/stores and cross-architecture hardware I/O memory barriers.</p>
+  <h4 class="api-group">Types</h4>
+<div class="api-entry" id="native-FenceKind">
+  <h3><span class="kind ty">enum</span>FenceKind</h3>
+  <pre class="api-sig">pub(all) enum FenceKind {
+Full
+Read
+Write
+Compiler
+}</pre>
+<p>Hardware and compiler I/O memory ordering barrier kind.</p></div>
+<div class="api-entry" id="native-NativeVolatileBus">
+  <h3><span class="kind ty">type</span>NativeVolatileBus</h3>
+  <pre class="api-sig">pub struct NativeVolatileBus {
+region : @spec.BoundedRegion
+}</pre>
+<p>Native bare-metal MMIO bus backed by C <code>volatile</code> loads and stores inside a spatially checked <code>BoundedRegion</code>.</p>  <p class="api-impls">Implements <code>@spec.MmioBus</code>.</p>
+</div>
+  <h4 class="api-group">Values</h4>
+<div class="api-entry" id="native-compiler_fence">
+  <h3><span class="kind">fn</span>compiler_fence</h3>
+  <pre class="api-sig">pub fn compiler_fence() -&gt; Unit</pre>
+<p>Compiler-only reordering fence without emitting a CPU barrier instruction.</p></div>
+<div class="api-entry" id="native-fence">
+  <h3><span class="kind">fn</span>fence</h3>
+  <pre class="api-sig">pub fn fence(FenceKind) -&gt; Unit</pre>
+<p>Emit a hardware or compiler barrier matching <code>kind</code> for the current target architecture (<code>aarch64</code>, <code>riscv</code>, <code>x86_64</code>, <code>loongarch64</code>).</p></div>
+<div class="api-entry" id="native-io_mb">
+  <h3><span class="kind">fn</span>io_mb</h3>
+  <pre class="api-sig">pub fn io_mb() -&gt; Unit</pre>
+<p>Full I/O read/write memory barrier (<code>dsb sy</code> / <code>fence iorw, iorw</code> / <code>mfence</code>).</p></div>
+<div class="api-entry" id="native-io_rmb">
+  <h3><span class="kind">fn</span>io_rmb</h3>
+  <pre class="api-sig">pub fn io_rmb() -&gt; Unit</pre>
+<p>I/O read memory barrier (<code>dsb ld</code> / <code>fence ir, ir</code> / <code>lfence</code>).</p></div>
+<div class="api-entry" id="native-io_wmb">
+  <h3><span class="kind">fn</span>io_wmb</h3>
+  <pre class="api-sig">pub fn io_wmb() -&gt; Unit</pre>
+<p>I/O write memory barrier (<code>dsb st</code> / <code>fence ow, ow</code> / <code>sfence</code>).</p></div>
+<div class="api-entry" id="native-scratch_bus">
+  <h3><span class="kind">fn</span>scratch_bus</h3>
+  <pre class="api-sig">pub fn scratch_bus() -&gt; NativeVolatileBus</pre>
+<p>Return the base address of a 32-byte aligned scratch buffer for native tests.</p></div>
+  <h4 class="api-group">Methods</h4>
+<div class="api-entry" id="native-NativeVolatileBus-new">
+  <h3><span class="kind">method</span>NativeVolatileBus::new</h3>
+  <pre class="api-sig">pub fn NativeVolatileBus::new(UInt64, UInt64) -&gt; Self</pre>
+<p>Create a volatile MMIO bus covering <code>size</code> bytes starting at <code>base</code>.</p></div>
 </section>
 
 <section class="api-pkg" id="sim-top">
@@ -485,18 +1057,47 @@ width : Int32
 value : UInt64
 }</pre>
 <p>One transfer captured by <code>SimBus</code>: direction, absolute address, transfer width in bytes, and the value read or written.</p></div>
+<div class="api-entry" id="sim-FaultPolicy">
+  <h3><span class="kind ty">enum</span>FaultPolicy</h3>
+  <pre class="api-sig">pub(all) enum FaultPolicy {
+None
+TimeoutAfter(Int32)
+FlipBit(addr~ : UInt64, bit~ : Int32)
+UnmappedDecode(addr~ : UInt64)
+}</pre>
+<p>Deterministic hardware fault injection policy for <code>SimBus</code>.</p></div>
 <div class="api-entry" id="sim-SimBus">
   <h3><span class="kind ty">type</span>SimBus</h3>
   <pre class="api-sig">pub struct SimBus {
 region : @spec.BoundedRegion
 mem : Map[UInt64, UInt32]
 w1c_addrs : Map[UInt64, Bool]
+w1s_addrs : Map[UInt64, Bool]
+rc_addrs : Map[UInt64, Bool]
 ro_addrs : Map[UInt64, Bool]
+read_hooks : Map[UInt64, (UInt32) -&gt; UInt32]
+write_hooks : Map[UInt64, (UInt32) -&gt; Unit]
+watch_cbs : Map[UInt64, Array[(BusTraceEntry) -&gt; Unit]]
+mut watch_hits : Int32
+mut fault : FaultPolicy
+mut ops_seen : Int32
 trace : Array[BusTraceEntry]
 }</pre>
-<p>Four-target deterministic in-memory MMIO bus. Memory is a sparse word map inside a bounded region; read-only and write-one-to-clear addresses can be marked, and every transfer is appended to <code>trace</code>.</p>  <p class="api-impls">Implements <code>@spec.MmioBus</code>.</p>
+<p>Four-target deterministic in-memory MMIO bus. Memory is a sparse word map inside a bounded region with read-only, W1C, W1S, RC semantics, dynamic hooks, watchpoints, fault injection, and a complete transfer trace.</p>  <p class="api-impls">Implements <code>@spec.MmioBus</code>.</p>
 </div>
   <h4 class="api-group">Methods</h4>
+<div class="api-entry" id="sim-SimBus-clear_faults">
+  <h3><span class="kind">method</span>SimBus::clear_faults</h3>
+  <pre class="api-sig">pub fn SimBus::clear_faults(Self) -&gt; Unit</pre>
+<p>Clear any active fault injection policy.</p></div>
+<div class="api-entry" id="sim-SimBus-from_device">
+  <h3><span class="kind">method</span>SimBus::from_device</h3>
+  <pre class="api-sig">pub fn SimBus::from_device(UInt64, UInt64, ArrayView[(UInt64, UInt32, String)]) -&gt; Self</pre>
+<p>Construct a <code>SimBus</code> seeded from <code>(offset, reset_value, access)</code> tuples.</p></div>
+<div class="api-entry" id="sim-SimBus-mark_rc">
+  <h3><span class="kind">method</span>SimBus::mark_rc</h3>
+  <pre class="api-sig">pub fn SimBus::mark_rc(Self, UInt64) -&gt; Unit</pre>
+<p>Mark the 32-bit word at <code>offset</code> as read-to-clear.</p></div>
 <div class="api-entry" id="sim-SimBus-mark_ro">
   <h3><span class="kind">method</span>SimBus::mark_ro</h3>
   <pre class="api-sig">pub fn SimBus::mark_ro(Self, UInt64) -&gt; Unit</pre>
@@ -504,66 +1105,160 @@ trace : Array[BusTraceEntry]
 <div class="api-entry" id="sim-SimBus-mark_w1c">
   <h3><span class="kind">method</span>SimBus::mark_w1c</h3>
   <pre class="api-sig">pub fn SimBus::mark_w1c(Self, UInt64) -&gt; Unit</pre>
-<p>Mark the 32-bit word at <code>offset</code> as write-one-to-clear: writes clear the bits that are 1 in the written value.</p></div>
+<p>Mark the 32-bit word at <code>offset</code> as write-one-to-clear.</p></div>
+<div class="api-entry" id="sim-SimBus-mark_w1s">
+  <h3><span class="kind">method</span>SimBus::mark_w1s</h3>
+  <pre class="api-sig">pub fn SimBus::mark_w1s(Self, UInt64) -&gt; Unit</pre>
+<p>Mark the 32-bit word at <code>offset</code> as write-one-to-set.</p></div>
 <div class="api-entry" id="sim-SimBus-new">
   <h3><span class="kind">method</span>SimBus::new</h3>
   <pre class="api-sig">pub fn SimBus::new(UInt64, UInt64) -&gt; Self</pre>
 <p>Create an empty bus covering <code>size</code> bytes starting at <code>base</code>.</p></div>
+<div class="api-entry" id="sim-SimBus-on_read">
+  <h3><span class="kind">method</span>SimBus::on_read</h3>
+  <pre class="api-sig">pub fn SimBus::on_read(Self, UInt64, (UInt32) -&gt; UInt32) -&gt; Unit</pre>
+<p>Register a dynamic read hook for the 32-bit word at <code>offset</code>. The callback receives the stored value and returns the value observed by the bus.</p></div>
+<div class="api-entry" id="sim-SimBus-on_write">
+  <h3><span class="kind">method</span>SimBus::on_write</h3>
+  <pre class="api-sig">pub fn SimBus::on_write(Self, UInt64, (UInt32) -&gt; Unit) -&gt; Unit</pre>
+<p>Register a dynamic write hook for the 32-bit word at <code>offset</code>, invoked after writable memory is updated (modeling TX FIFO push or command triggers).</p></div>
 <div class="api-entry" id="sim-SimBus-seed_u32">
   <h3><span class="kind">method</span>SimBus::seed_u32</h3>
   <pre class="api-sig">pub fn SimBus::seed_u32(Self, UInt64, UInt32) -&gt; Unit</pre>
 <p>Seed the 32-bit word at <code>offset</code> with <code>val</code> without recording a bus transfer.</p></div>
+<div class="api-entry" id="sim-SimBus-set_fault">
+  <h3><span class="kind">method</span>SimBus::set_fault</h3>
+  <pre class="api-sig">pub fn SimBus::set_fault(Self, FaultPolicy) -&gt; Unit</pre>
+<p>Install a deterministic fault injection policy on this bus and reset the transfer counter.</p></div>
+<div class="api-entry" id="sim-SimBus-watch">
+  <h3><span class="kind">method</span>SimBus::watch</h3>
+  <pre class="api-sig">pub fn SimBus::watch(Self, UInt64, (BusTraceEntry) -&gt; Unit) -&gt; Unit</pre>
+<p>Attach a watchpoint callback fired whenever any transfer touches <code>offset</code>.</p></div>
+<div class="api-entry" id="sim-SimBus-watchpoints_hit">
+  <h3><span class="kind">method</span>SimBus::watchpoints_hit</h3>
+  <pre class="api-sig">pub fn SimBus::watchpoints_hit(Self) -&gt; Int32</pre>
+<p>Total number of watchpoint triggers observed since bus creation.</p></div>
 </section>
 
 <section class="api-pkg" id="svd-top">
   <div class="api-pkg-head"><h2>svd</h2><span class="api-route">moonbitstack/moonreg/svd</span></div>
   <p class="api-intro-line">CMSIS-SVD XML parsing into SvdDevice models and MoonBit PAC source generation with typed register constructors and field bindings.</p>
   <h4 class="api-group">Types</h4>
+<div class="api-entry" id="svd-PacConfig">
+  <h3><span class="kind ty">type</span>PacConfig</h3>
+  <pre class="api-sig">pub(all) struct PacConfig {
+emit_bit_ruler : Bool
+emit_enums : Bool
+emit_interrupts : Bool
+emit_reset_consts : Bool
+}</pre>
+<p>Configuration controlling PAC code generation, merged via <code>@moonknob.Merge</code>.</p></div>
+<div class="api-entry" id="svd-RegTransform">
+  <h3><span class="kind ty">enum</span>RegTransform</h3>
+  <pre class="api-sig">pub(all) enum RegTransform {
+StripPrefix(String)
+MergeArray(prefix~ : String, suffix~ : String)
+SetAccess(register~ : String, access~ : String)
+RenamePeripheral(from~ : String, to~ : String)
+}</pre>
+<p>Declarative transformation pass applied to an <code>SvdDevice</code> before PAC emission.</p></div>
 <div class="api-entry" id="svd-SvdDevice">
   <h3><span class="kind ty">type</span>SvdDevice</h3>
   <pre class="api-sig">pub(all) struct SvdDevice {
 name : String
 peripherals : Array[SvdPeripheral]
 }</pre>
-<p>Parsed CMSIS-SVD device: name and peripherals.</p></div>
+<p>Parsed CMSIS-SVD or IEEE 1685 IP-XACT device model.</p></div>
+<div class="api-entry" id="svd-SvdEnumValue">
+  <h3><span class="kind ty">type</span>SvdEnumValue</h3>
+  <pre class="api-sig">pub(all) struct SvdEnumValue {
+name : String
+value : UInt64
+description : String
+}</pre>
+<p>One named enumerated value for an SVD register field.</p></div>
 <div class="api-entry" id="svd-SvdField">
   <h3><span class="kind ty">type</span>SvdField</h3>
   <pre class="api-sig">pub(all) struct SvdField {
 name : String
 bit_offset : Int32
 bit_width : Int32
+description : String
+enums : Array[SvdEnumValue]
 }</pre>
-<p>One named bit field of an SVD register: name, starting bit, and width.</p></div>
+<p>One named bit field of an SVD register: name, starting bit, width, description, and optional enumerated values.</p></div>
+<div class="api-entry" id="svd-SvdInterrupt">
+  <h3><span class="kind ty">type</span>SvdInterrupt</h3>
+  <pre class="api-sig">pub(all) struct SvdInterrupt {
+name : String
+value : Int32
+description : String
+}</pre>
+<p>One SVD interrupt vector entry on a peripheral.</p></div>
 <div class="api-entry" id="svd-SvdPeripheral">
   <h3><span class="kind ty">type</span>SvdPeripheral</h3>
   <pre class="api-sig">pub(all) struct SvdPeripheral {
 name : String
 base_address : UInt64
+derived_from : String
+interrupts : Array[SvdInterrupt]
 registers : Array[SvdRegister]
 }</pre>
-<p>One SVD peripheral: name, base address, and registers.</p></div>
+<p>One SVD peripheral: name, base address, optional <code>derivedFrom</code>, interrupts, and registers.</p></div>
 <div class="api-entry" id="svd-SvdRegister">
   <h3><span class="kind ty">type</span>SvdRegister</h3>
   <pre class="api-sig">pub(all) struct SvdRegister {
 name : String
 offset : UInt64
+size : Int32
+reset_value : UInt32
 access : String
+modified_write : String
+dim : Int32
+dim_increment : UInt64
+alternate_group : String
+description : String
 fields : Array[SvdField]
 }</pre>
-<p>One SVD register: name, byte offset from its peripheral base, access string, and its fields.</p></div>
+<p>One SVD register: name, byte offset from its peripheral base, bit size, reset value, access kind, modified-write action, array dim metadata, description, and bit fields.</p></div>
   <h4 class="api-group">Values</h4>
+<div class="api-entry" id="svd-apply_transforms">
+  <h3><span class="kind">fn</span>apply_transforms</h3>
+  <pre class="api-sig">pub fn apply_transforms(SvdDevice, ArrayView[RegTransform]) -&gt; SvdDevice</pre>
+<p>Apply a sequence of <code>RegTransform</code> passes to an <code>SvdDevice</code> without mutating the input.</p></div>
+<div class="api-entry" id="svd-format_bit_ruler">
+  <h3><span class="kind">fn</span>format_bit_ruler</h3>
+  <pre class="api-sig">pub fn format_bit_ruler(SvdRegister) -&gt; String</pre>
+<p>Render an ASCII bit-ruler doc comment line for <code>reg</code>, e.g. <code>/// |31..16 RSVD|15..8 DIV|7..1 RSVD|0 EN|</code>.</p></div>
 <div class="api-entry" id="svd-generate_pac">
   <h3><span class="kind">fn</span>generate_pac</h3>
-  <pre class="api-sig">pub fn generate_pac(SvdDevice) -&gt; String</pre>
-<p>Generate MoonBit Peripheral Access Crate source from an <code>SvdDevice</code>: a <code>pub let</code> base address per peripheral, a typed <code>Reg</code> constructor per register, and a <code>Field</code> binding per bit field.</p></div>
+  <pre class="api-sig">pub fn generate_pac(SvdDevice, config? : PacConfig) -&gt; String</pre>
+<p>Generate MoonBit Peripheral Access Crate source from an <code>SvdDevice</code>: a <code>pub let</code> base address per peripheral, ASCII bit-ruler docs, typed <code>Reg[Access, T]</code> and <code>RegArray[Access, T]</code> constructors, <code>Field</code> bindings, enumerated value constants, reset values, and interrupt numbers.</p></div>
+<div class="api-entry" id="svd-parse_ipxact">
+  <h3><span class="kind">fn</span>parse_ipxact</h3>
+  <pre class="api-sig">pub fn parse_ipxact(String) -&gt; SvdDevice raise @spec.Refused</pre>
+<p>Parse an IEEE 1685 IP-XACT XML memory map into the shared <code>SvdDevice</code> model. Accepts both <code>ipxact:</code> and <code>spirit:</code> namespace-prefixed element names.</p></div>
 <div class="api-entry" id="svd-parse_svd">
   <h3><span class="kind">fn</span>parse_svd</h3>
   <pre class="api-sig">pub fn parse_svd(String) -&gt; SvdDevice raise @spec.Refused</pre>
-<p>Parse CMSIS-SVD XML text into an <code>SvdDevice</code>, reading peripherals, registers, access kinds, and bit fields. Malformed XML raises <code>Refused::SvdParse</code>.</p></div>
+<p>Parse CMSIS-SVD v1.3 XML text into an <code>SvdDevice</code>, resolving <code>derivedFrom</code> peripheral inheritance, <code>&lt;dim&gt;</code> arrays, <code>&lt;cluster&gt;</code> offsets, <code>&lt;interrupt&gt;</code>, <code>&lt;resetValue&gt;</code>, <code>&lt;modifiedWriteValues&gt;</code>, and <code>&lt;enumeratedValues&gt;</code>.</p></div>
+<div class="api-entry" id="svd-sim_from_device">
+  <h3><span class="kind">fn</span>sim_from_device</h3>
+  <pre class="api-sig">pub fn sim_from_device(SvdDevice, String) -&gt; @sim.SimBus raise @spec.Refused</pre>
+<p>Initialize a <code>SimBus</code> directly from an <code>SvdDevice</code> peripheral's reset values and access semantics (<code>ro</code>, <code>w1c</code>, <code>w1s</code>, <code>rc</code>).</p></div>
 <div class="api-entry" id="svd-svdgen_cli_spec">
   <h3><span class="kind">fn</span>svdgen_cli_spec</h3>
   <pre class="api-sig">pub fn svdgen_cli_spec() -&gt; @mooncli.Spec</pre>
 <p>Command-line specification for <code>svdgen</code>: one required positional input path naming the <code>.svd</code> file to read.</p></div>
+  <h4 class="api-group">Methods</h4>
+<div class="api-entry" id="svd-PacConfig-default">
+  <h3><span class="kind">method</span>PacConfig::default</h3>
+  <pre class="api-sig">pub fn PacConfig::default() -&gt; Self</pre>
+<p>Default PAC generation configuration (bit rulers, enums, interrupts, resets enabled).</p></div>
+<div class="api-entry" id="svd-PacConfig-merge">
+  <h3><span class="kind">method</span>PacConfig::merge</h3>
+  <pre class="api-sig">pub fn PacConfig::merge(Self, Self, wins? : @moonknob.Wins) -&gt; Self</pre>
+<p>Merge two <code>PacConfig</code> layers using <code>@moonknob.Wins</code> precedence rules.</p></div>
 </section>
 
 <section class="api-pkg" id="codegen-top">
@@ -573,11 +1268,11 @@ fields : Array[SvdField]
 <div class="api-entry" id="codegen-compile_source">
   <h3><span class="kind">fn</span>compile_source</h3>
   <pre class="api-sig">pub fn compile_source(String, filename? : String) -&gt; String raise</pre>
-<p>Parse MoonBit <code>source</code>, validate every <code>#reg.block</code> register layout against bounds, alignment, overlap, and <code>@spec.verify_layout_smt</code>, and emit generated MoonBit declarations.</p></div>
+<p>Parse MoonBit <code>source</code>, validate every <code>#reg.block</code> register layout and <code>#reg.field</code> bit range against bounds, alignment, overlap, and SMT checks, and emit generated MoonBit declarations.</p></div>
 <div class="api-entry" id="codegen-generator">
   <h3><span class="kind">fn</span>generator</h3>
   <pre class="api-sig">pub fn generator() -&gt; &amp;@gen.Generator</pre>
-<p>Return the <code>moonast</code> generator implementing <code>#reg.block</code>, <code>#reg.bitflags</code>, <code>#reg.reg</code>, and <code>#reg.pod</code>.</p></div>
+<p>Return the <code>moonast</code> generator implementing <code>#reg.block</code>, <code>#reg.reg</code>, <code>#reg.field</code>, <code>#reg.bitflags</code>, and <code>#reg.pod</code>.</p></div>
 </section>
 
 <section class="api-pkg" id="laws-top">
@@ -588,10 +1283,26 @@ fields : Array[SvdField]
   <h3><span class="kind">fn</span>law_bitfield_bounds</h3>
   <pre class="api-sig">pub fn law_bitfield_bounds(Int32, Int32) -&gt; Bool</pre>
 <p>32-bit bitfield offset + width stays within [0, 32].</p></div>
+<div class="api-entry" id="laws-law_disjoint_fields_non_interference">
+  <h3><span class="kind">fn</span>law_disjoint_fields_non_interference</h3>
+  <pre class="api-sig">pub fn law_disjoint_fields_non_interference(Int32, Int32, Int32, Int32) -&gt; Bool</pre>
+<p>Two disjoint bitfields [o1, o1 + w1) and [o2, o2 + w2) with o1 + w1 &lt;= o2 never share any bit position inside a 32-bit word.</p></div>
+<div class="api-entry" id="laws-law_field_extract_insert_roundtrip">
+  <h3><span class="kind">fn</span>law_field_extract_insert_roundtrip</h3>
+  <pre class="api-sig">pub fn law_field_extract_insert_roundtrip(Int32, Int32) -&gt; Int32</pre>
+<p>Extracting a non-negative value inserted into a bounded bitfield range recovers the exact value when it fits below the field bound.</p></div>
+<div class="api-entry" id="laws-law_pod_fields_compact">
+  <h3><span class="kind">fn</span>law_pod_fields_compact</h3>
+  <pre class="api-sig">pub fn law_pod_fields_compact(Int32, Int32) -&gt; Int32</pre>
+<p>A compact POD descriptor of two adjacent aligned fields has total size equal to the sum of both field widths with zero overlap.</p></div>
 <div class="api-entry" id="laws-law_reg_aligned_4">
   <h3><span class="kind">fn</span>law_reg_aligned_4</h3>
   <pre class="api-sig">pub fn law_reg_aligned_4(Int32) -&gt; Int32</pre>
 <p>4-byte aligned register offset satisfies offset % 4 == 0.</p></div>
+<div class="api-entry" id="laws-law_reg_array_stride_in_bounds">
+  <h3><span class="kind">fn</span>law_reg_array_stride_in_bounds</h3>
+  <pre class="api-sig">pub fn law_reg_array_stride_in_bounds(Int32, Int32, Int32, Int32, Int32) -&gt; Bool</pre>
+<p>Strided register array element at index <code>idx</code> fits inside <code>region_size</code> when the array base plus <code>len * stride</code> is bounded by <code>region_size</code>.</p></div>
 <div class="api-entry" id="laws-law_reg_disjoint">
   <h3><span class="kind">fn</span>law_reg_disjoint</h3>
   <pre class="api-sig">pub fn law_reg_disjoint(Int32, Int32, Int32) -&gt; Bool</pre>
@@ -642,7 +1353,7 @@ fields : Array[SvdField]
     </div>
   </div>
   <div class="wrap foot-legal">
-    <span>moonreg · REV <!-- version -->0.2.3<!-- /version --> · Apache-2.0</span>
+    <span>moonreg · REV <!-- version -->0.3.0<!-- /version --> · Apache-2.0</span>
     <span>wasm · wasm-gc · js · native</span>
   </div>
 </footer>

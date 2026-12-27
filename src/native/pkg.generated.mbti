@@ -1,0 +1,41 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonreg/native"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonreg/spec",
+}
+
+// Values
+pub fn compiler_fence() -> Unit
+
+pub fn fence(FenceKind) -> Unit
+
+pub fn io_mb() -> Unit
+
+pub fn io_rmb() -> Unit
+
+pub fn io_wmb() -> Unit
+
+pub fn scratch_bus() -> NativeVolatileBus
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum FenceKind {
+  Full
+  Read
+  Write
+  Compiler
+}
+
+pub struct NativeVolatileBus {
+  region : @spec.BoundedRegion
+}
+pub fn NativeVolatileBus::new(UInt64, UInt64) -> Self
+pub impl @spec.MmioBus for NativeVolatileBus
+
+// Type aliases
+
+// Traits

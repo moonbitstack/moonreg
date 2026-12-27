@@ -36,6 +36,13 @@ PACKAGES = [
         "Reg handles, BitFlags, Field algebra, BoundedRegion and the SMT layout check.",
     ),
     (
+        "native",
+        "native",
+        "/native",
+        "Zero-overhead native bare-metal MMIO bus backed by C volatile loads/stores "
+        "and cross-architecture hardware I/O memory barriers.",
+    ),
+    (
         "sim",
         "sim",
         "/sim",
@@ -304,6 +311,8 @@ def every_entry_listed(pkg: str, folder: str, page_body: str) -> list[str]:
         impl = IMPL.match(line)
         if impl:
             owner = impl.group(2)
+            if owner in ("Byte", "UInt16", "UInt32", "UInt64"):
+                continue
             if f'id="{anchor(pkg, owner)}"' not in page_body:
                 missing.append(line)
             continue

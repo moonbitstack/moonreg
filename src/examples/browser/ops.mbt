@@ -257,7 +257,9 @@ fn op_probe_read(offset_text : String) -> String {
     Err(message) => settle("error", message)
     Ok(offset) => {
       let addr = BASE + offset
-      let reg : @moonreg.Reg[@moonreg.ReadWrite] = @moonreg.Reg::at(addr)
+      let reg : @moonreg.Reg[@moonreg.ReadWrite, UInt32] = @moonreg.Reg::at(
+        addr,
+      )
       let res : Result[UInt32, @moonreg.Refused] = Ok(reg.read(bench.val.bus)) catch {
         e => Err(e)
       }
@@ -279,7 +281,9 @@ fn op_probe_write(offset_text : String, value_text : String) -> String {
     (Err(message), _) | (_, Err(message)) => settle("error", message)
     (Ok(offset), Ok(raw)) => {
       let addr = BASE + offset
-      let reg : @moonreg.Reg[@moonreg.ReadWrite] = @moonreg.Reg::at(addr)
+      let reg : @moonreg.Reg[@moonreg.ReadWrite, UInt32] = @moonreg.Reg::at(
+        addr,
+      )
       let value = (raw & 0xFFFF_FFFFUL).to_uint()
       let res : Result[Unit, @moonreg.Refused] = Ok(
         reg.write(bench.val.bus, value),

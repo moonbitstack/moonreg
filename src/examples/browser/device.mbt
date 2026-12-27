@@ -456,7 +456,9 @@ fn read_checked(
 ) -> UInt32 raise DemoError {
   match sem {
     "rw" => {
-      let reg : @moonreg.Reg[@moonreg.ReadWrite] = @moonreg.Reg::at(addr)
+      let reg : @moonreg.Reg[@moonreg.ReadWrite, UInt32] = @moonreg.Reg::at(
+        addr,
+      )
       let res : Result[UInt32, @moonreg.Refused] = Ok(reg.read(bus)) catch {
         e => Err(e)
       }
@@ -466,7 +468,7 @@ fn read_checked(
       }
     }
     "ro" => {
-      let reg : @moonreg.Reg[@moonreg.ReadOnly] = @moonreg.Reg::at(addr)
+      let reg : @moonreg.Reg[@moonreg.ReadOnly, UInt32] = @moonreg.Reg::at(addr)
       let res : Result[UInt32, @moonreg.Refused] = Ok(reg.read(bus)) catch {
         e => Err(e)
       }
@@ -476,7 +478,9 @@ fn read_checked(
       }
     }
     "w1c" => {
-      let reg : @moonreg.Reg[@moonreg.Write1ToClear] = @moonreg.Reg::at(addr)
+      let reg : @moonreg.Reg[@moonreg.Write1ToClear, UInt32] = @moonreg.Reg::at(
+        addr,
+      )
       let res : Result[UInt32, @moonreg.Refused] = Ok(reg.read(bus)) catch {
         e => Err(e)
       }
@@ -501,7 +505,9 @@ fn write_checked(
 ) -> Unit raise DemoError {
   match sem {
     "rw" => {
-      let reg : @moonreg.Reg[@moonreg.ReadWrite] = @moonreg.Reg::at(addr)
+      let reg : @moonreg.Reg[@moonreg.ReadWrite, UInt32] = @moonreg.Reg::at(
+        addr,
+      )
       let res : Result[Unit, @moonreg.Refused] = Ok(reg.write(bus, value)) catch {
         e => Err(e)
       }
@@ -511,7 +517,9 @@ fn write_checked(
       }
     }
     "wo" => {
-      let reg : @moonreg.Reg[@moonreg.WriteOnly] = @moonreg.Reg::at(addr)
+      let reg : @moonreg.Reg[@moonreg.WriteOnly, UInt32] = @moonreg.Reg::at(
+        addr,
+      )
       let res : Result[Unit, @moonreg.Refused] = Ok(reg.write(bus, value)) catch {
         e => Err(e)
       }
@@ -521,7 +529,9 @@ fn write_checked(
       }
     }
     "w1c" => {
-      let reg : @moonreg.Reg[@moonreg.Write1ToClear] = @moonreg.Reg::at(addr)
+      let reg : @moonreg.Reg[@moonreg.Write1ToClear, UInt32] = @moonreg.Reg::at(
+        addr,
+      )
       let res : Result[Unit, @moonreg.Refused] = Ok(reg.clear_bits(bus, value)) catch {
         e => Err(e)
       }

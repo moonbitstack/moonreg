@@ -1,0 +1,14 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonreg/spec",
+}
+
+options(
+  "native-stub": [ "mmio.c" ],
+  targets: {
+    "volatile.native.mbt": [ "native" ],
+    "barrier.native.mbt": [ "native" ],
+  },
+)
+
+supported_targets = "+native"

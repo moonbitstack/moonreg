@@ -462,7 +462,7 @@ if api_count:
             "packages": pkg_count,
             "items": item_count,
             "targets": "4",
-            "laws": "5",
+            "laws": "9",
         }
         check(api_version == version, f"api.html version {api_version} != moon.mod {version}")
         for page_name, page_text in (("index.html", index_html), ("guide.html", guide_html), ("demo.html", demo_html), ("api.html", api_html)):
@@ -480,8 +480,8 @@ for page_name, page_text in (("index.html", index_html), ("guide.html", guide_ht
 # ---------------------------------------------------------------------------
 
 api_anchors = ids_by_page["api.html"]
-PKG_FOLDERS = [".", "spec", "sim", "svd", "laws", "cmd/svdgen"]
-slug = {".": "moonreg", "spec": "spec", "sim": "sim", "svd": "svd", "laws": "laws", "cmd/svdgen": "cmd-svdgen"}
+PKG_FOLDERS = [".", "spec", "native", "sim", "svd", "codegen", "laws", "cmd/svdgen"]
+slug = {".": "moonreg", "spec": "spec", "native": "native", "sim": "sim", "svd": "svd", "codegen": "codegen", "laws": "laws", "cmd/svdgen": "cmd-svdgen"}
 check(len(set(re.findall(r'\bid="([^"]+)"', api_html))) == len(re.findall(r'\bid="([^"]+)"', api_html)), "api.html has duplicate ids")
 for folder in PKG_FOLDERS:
     mbti = (SRC / folder / "pkg.generated.mbti").read_text(encoding="utf-8")
@@ -501,6 +501,8 @@ for folder in PKG_FOLDERS:
             name = using.group(2)
         elif impl:
             name = impl.group(2)
+            if name in ("Byte", "UInt16", "UInt32", "UInt64"):
+                continue
         elif decl:
             name = decl.group(1)
         else:

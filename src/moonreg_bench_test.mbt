@@ -105,7 +105,7 @@ test "simbus read-only guard and w1c clear semantics" {
   assert_eq(bus.trace[0].value, 0UL)
   bus.seed_u32(0xCUL, 0x0000_000FU)
   bus.mark_w1c(0xCUL)
-  let irq : @moonreg.Reg[@moonreg.Write1ToClear] = @moonreg.Reg::at(
+  let irq : @moonreg.Reg[@moonreg.Write1ToClear, UInt32] = @moonreg.Reg::at(
     0x4000_000CUL,
   )
   irq.clear_bits(bus, 0x5U)
@@ -208,11 +208,15 @@ test "svd parser and pac generation for multiple peripherals and fields" {
   assert_eq(dev.peripherals[0].registers[1].access, "read-only")
   assert_eq(dev.peripherals[1].base_address, 0x4000_1000UL)
   let pac = @moonreg.generate_pac(dev)
-  assert_true(pac.contains("pub fn UART0_CTRL() -> @spec.Reg[@spec.ReadWrite]"))
   assert_true(
-    pac.contains("pub fn UART0_STATUS() -> @spec.Reg[@spec.ReadOnly]"),
+    pac.contains("pub fn UART0_CTRL() -> @spec.Reg[@spec.ReadWrite, UInt32]"),
   )
-  assert_true(pac.contains("pub fn UART0_DATA() -> @spec.Reg[@spec.WriteOnly]"))
+  assert_true(
+    pac.contains("pub fn UART0_STATUS() -> @spec.Reg[@spec.ReadOnly, UInt32]"),
+  )
+  assert_true(
+    pac.contains("pub fn UART0_DATA() -> @spec.Reg[@spec.WriteOnly, UInt32]"),
+  )
   assert_true(pac.contains("pub let UART0_BASE"))
   assert_true(
     pac.contains("UART0_CTRL_MODE : @spec.Field = @spec.Field::new(4, 3)"),

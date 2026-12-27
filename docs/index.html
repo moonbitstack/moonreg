@@ -28,7 +28,7 @@
     <a class="brand" href="./" data-aria-en="moonreg home" data-aria-zh="moonreg 主页">
       <img class="brand-logo" src="assets/logo.svg" width="46" height="46" alt="">
       <span class="brand-word">moonreg</span>
-      <span class="brand-ref">REV <!-- version -->0.2.3<!-- /version --></span>
+      <span class="brand-ref">REV <!-- version -->0.3.0<!-- /version --></span>
     </a>
     <nav class="board-nav" aria-label="Site" data-aria-en="Site" data-aria-zh="站点导航">
       <a class="finger" href="./" aria-current="page"><span data-l="en">Home</span><span data-l="zh">主页</span></a>
@@ -316,10 +316,10 @@
     </section>
 
     <div class="stats-strip reveal" aria-label="Library numbers">
-      <div class="stat"><b><!-- packages -->7<!-- /packages --></b><span data-l="en">packages on one board</span><span data-l="zh">一块板上的包</span></div>
-      <div class="stat"><b><!-- items -->55<!-- /items --></b><span data-l="en">public interface entries</span><span data-l="zh">公开接口条目</span></div>
+      <div class="stat"><b><!-- packages -->8<!-- /packages --></b><span data-l="en">packages on one board</span><span data-l="zh">一块板上的包</span></div>
+      <div class="stat"><b><!-- items -->152<!-- /items --></b><span data-l="en">public interface entries</span><span data-l="zh">公开接口条目</span></div>
       <div class="stat"><b><!-- targets -->4<!-- /targets --></b><span data-l="en">compiled targets</span><span data-l="zh">编译目标</span></div>
-      <div class="stat"><b><!-- laws -->5<!-- /laws --></b><span data-l="en">proved invariants</span><span data-l="zh">已证明不变式</span></div>
+      <div class="stat"><b><!-- laws -->9<!-- /laws --></b><span data-l="en">proved invariants</span><span data-l="zh">已证明不变式</span></div>
     </div>
 
     <section class="section" id="quickstart">
@@ -333,7 +333,7 @@
           <div class="code-bar"><span class="dot-row"><i></i><i></i><i></i></span><span>moonbit · register quick start</span><button class="copy" type="button">copy</button></div>
           <pre data-lang="mbt"><code>test &quot;home quick start&quot; {
   let bus = @moonreg.SimBus::new(0x4000_0000UL, 0x20UL)
-  let ctrl : @moonreg.Reg[@moonreg.ReadWrite] = @moonreg.Reg::at(0x4000_0000UL)
+  let ctrl : @moonreg.Reg[@moonreg.ReadWrite, UInt] = @moonreg.Reg::at(0x4000_0000UL)
   let mode = @moonreg.Field::new(4, 3)
   ctrl.write(bus, mode.insert(0U, 5U))
   println(mode.extract(ctrl.read(bus)))
@@ -401,7 +401,7 @@
         <article class="panel feature reveal">
           <div class="refdes"><span>U1 · PHANTOM ACCESS</span><span class="via"></span></div>
           <h3><span data-l="en">Permissions live in the type</span><span data-l="zh">权限写在类型里</span></h3>
-          <p data-l="en"><code>Reg[ReadOnly]</code> has no <code>write</code> method; <code>Reg[WriteOnly]</code> has no <code>read</code>. <code>Write1ToClear</code> reads and exposes <code>clear_bits</code>. The forbidden call does not compile, so no bus transfer can exist.</p><p data-l="zh"><code>Reg[ReadOnly]</code> 没有 <code>write</code> 方法，<code>Reg[WriteOnly]</code> 没有 <code>read</code>，<code>Write1ToClear</code> 可读并只暴露 <code>clear_bits</code>。被禁止的调用无法通过编译，也就不可能产生总线传输。</p>
+          <p data-l="en"><code>Reg[ReadOnly, UInt]</code> has no <code>write</code> method; <code>Reg[WriteOnly, UInt]</code> has no <code>read</code>. <code>Write1ToClear</code> reads and exposes <code>clear_bits</code>. The forbidden call does not compile, so no bus transfer can exist.</p><p data-l="zh"><code>Reg[ReadOnly, UInt]</code> 没有 <code>write</code> 方法，<code>Reg[WriteOnly, UInt]</code> 没有 <code>read</code>，<code>Write1ToClear</code> 可读并只暴露 <code>clear_bits</code>。被禁止的调用无法通过编译，也就不可能产生总线传输。</p>
           <div class="feature-visual">
             <svg class="micro" viewBox="0 0 260 80" role="img" aria-label="Access matrix: read is available for RO, RW and W1C; write for WO and RW; clear bits for W1C only">
               <path class="m-grid" d="M68 18 H252 M68 38 H252 M68 58 H252 M110 12 V72 M152 12 V72 M194 12 V72"/>
@@ -481,7 +481,7 @@
               <div class="flow-link"><span>parse_svd</span></div>
               <div class="flow-node"><span class="f-k">MODEL</span><b>SvdDevice</b><code>regs · fields</code></div>
               <div class="flow-link"><span>generate_pac</span></div>
-              <div class="flow-node hi"><span class="f-k">PAC</span><b>typed source</b><code>Reg[ReadWrite]</code></div>
+              <div class="flow-node hi"><span class="f-k">PAC</span><b>typed source</b><code>Reg[ReadWrite, UInt]</code></div>
             </div>
             <div class="fv-caption"><span data-l="en">one parser, one generator, typed output</span><span data-l="zh">一个解析器、一个生成器、类型化输出</span></div>
           </div>
@@ -519,7 +519,7 @@
       <div class="section-head reveal">
         <p class="eyebrow" data-l="en">04 · Packages</p><p class="eyebrow" data-l="zh">04 · 包结构</p>
         <h2 data-l="en">One board, layered chips</h2><h2 data-l="zh">一块板，分层芯片</h2>
-        <p data-l="en"><!-- packages -->7<!-- /packages --> packages share one vocabulary. The root package re-exports the common surface; narrower packages carry the bus, the parser, the laws and the CLI. Import only what a driver needs.</p><p data-l="zh"><!-- packages -->7<!-- /packages --> 个包共用同一套词汇。根包重导出常用表面，更窄的包分别承载总线、解析器、定律与命令行工具；驱动只需要引入用到的部分。</p>
+        <p data-l="en"><!-- packages -->8<!-- /packages --> packages share one vocabulary. The root package re-exports the common surface; narrower packages carry the bus, the parser, the laws and the CLI. Import only what a driver needs.</p><p data-l="zh"><!-- packages -->8<!-- /packages --> 个包共用同一套词汇。根包重导出常用表面，更窄的包分别承载总线、解析器、定律与命令行工具；驱动只需要引入用到的部分。</p>
       </div>
       <div class="panel board-map reveal">
         <span class="map-coord tl">A1</span><span class="map-coord tr">A2</span><span class="map-coord bl">B1</span><span class="map-coord br">B2</span>
@@ -595,7 +595,7 @@
     </div>
   </div>
   <div class="wrap foot-legal">
-    <span>moonreg · REV <!-- version -->0.2.3<!-- /version --> · Apache-2.0</span>
+    <span>moonreg · REV <!-- version -->0.3.0<!-- /version --> · Apache-2.0</span>
     <span>wasm · wasm-gc · js · native</span>
   </div>
 </footer>

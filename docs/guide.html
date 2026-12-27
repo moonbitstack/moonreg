@@ -26,7 +26,7 @@
     <a class="brand" href="./" data-aria-en="moonreg home" data-aria-zh="moonreg 主页">
       <img class="brand-logo" src="assets/logo.svg" width="46" height="46" alt="">
       <span class="brand-word">moonreg</span>
-      <span class="brand-ref">REV <!-- version -->0.2.3<!-- /version --></span>
+      <span class="brand-ref">REV <!-- version -->0.3.0<!-- /version --></span>
     </a>
     <nav class="board-nav" aria-label="Site" data-aria-en="Site" data-aria-zh="站点导航">
       <a class="finger" href="./"><span data-l="en">Home</span><span data-l="zh">主页</span></a>
@@ -88,7 +88,7 @@
             <div class="code-panel"><div class="code-bar"><span class="dot-row"><i></i><i></i><i></i></span><span>moonbit · guide 01</span><button class="copy" type="button">copy</button></div><pre data-lang="mbt"><code>test &quot;guide 01 bus&quot; {
   let bus = @moonreg.SimBus::new(0x4000_0000UL, 0x40UL)
   bus.seed_u32(0x00UL, 0x0000_0010U)
-  let ctrl : @moonreg.Reg[@moonreg.ReadWrite] = @moonreg.Reg::at(0x4000_0000UL)
+  let ctrl : @moonreg.Reg[@moonreg.ReadWrite, UInt] = @moonreg.Reg::at(0x4000_0000UL)
   ctrl.write(bus, 0x0000_0051U)
   println(ctrl.read(bus))
   println(bus.trace.length())
@@ -142,9 +142,9 @@
             <div class="code-panel"><div class="code-bar"><span class="dot-row"><i></i><i></i><i></i></span><span>moonbit · guide 03</span><button class="copy" type="button">copy</button></div><pre data-lang="mbt"><code>test &quot;guide 03 access&quot; {
   let bus = @moonreg.SimBus::new(0x4000_0000UL, 0x20UL)
   bus.seed_u32(0x04UL, 0x0000_0080U)
-  let status : @moonreg.Reg[@moonreg.ReadOnly] = @moonreg.Reg::at(0x4000_0004UL)
+  let status : @moonreg.Reg[@moonreg.ReadOnly, UInt] = @moonreg.Reg::at(0x4000_0004UL)
   println(status.read(bus))
-  let irq : @moonreg.Reg[@moonreg.Write1ToClear] = @moonreg.Reg::at(0x4000_000CUL)
+  let irq : @moonreg.Reg[@moonreg.Write1ToClear, UInt] = @moonreg.Reg::at(0x4000_000CUL)
   bus.mark_w1c(0x0CUL)
   bus.seed_u32(0x0CUL, 0x0000_0005U)
   irq.clear_bits(bus, 0x1U)
@@ -154,10 +154,10 @@
           </div>
           <p data-l="en">The status register reads <code>0x80</code> (128). The interrupt register starts at <code>0x5</code>; <code>clear_bits(bus, 1)</code> clears only bit 0, leaving 4.</p><p data-l="zh">状态寄存器读出 <code>0x80</code>（128）。中断寄存器初值为 <code>0x5</code>，<code>clear_bits(bus, 1)</code> 只清除第 0 位，剩下 4。</p>
           <div class="callout alert">
-            <p data-l="en"><strong>This does not compile.</strong> A <code>Reg[ReadOnly]</code> handle has no <code>write</code> method, so the write below is rejected before any bus transfer exists.</p><p data-l="zh"><strong>这段代码无法编译。</strong><code>Reg[ReadOnly]</code> 句柄没有 <code>write</code> 方法，因此下面这行在产生任何总线传输之前就被拒绝。</p>
-            <pre data-lang="mbt" data-nocheck><code>let status : @moonreg.Reg[@moonreg.ReadOnly] = @moonreg.Reg::at(0x4000_0004UL)
+            <p data-l="en"><strong>This does not compile.</strong> A <code>Reg[ReadOnly, UInt]</code> handle has no <code>write</code> method, so the write below is rejected before any bus transfer exists.</p><p data-l="zh"><strong>这段代码无法编译。</strong><code>Reg[ReadOnly, UInt]</code> 句柄没有 <code>write</code> 方法，因此下面这行在产生任何总线传输之前就被拒绝。</p>
+            <pre data-lang="mbt" data-nocheck><code>let status : @moonreg.Reg[@moonreg.ReadOnly, UInt] = @moonreg.Reg::at(0x4000_0004UL)
 status.write(bus, 0U)
-// error: Reg[ReadOnly] has no write method
+// error: Reg[ReadOnly, UInt] has no write method
 // (Reg::write requires Access : CanWrite)</code></pre>
           </div>
         
@@ -170,7 +170,7 @@ status.write(bus, 0U)
           <div class="step-grid">
             <div class="code-panel"><div class="code-bar"><span class="dot-row"><i></i><i></i><i></i></span><span>moonbit · guide 04</span><button class="copy" type="button">copy</button></div><pre data-lang="mbt"><code>test &quot;guide 04 bounds&quot; {
   let bus = @moonreg.SimBus::new(0x4000_0000UL, 0x10UL)
-  let oob : @moonreg.Reg[@moonreg.ReadWrite] = @moonreg.Reg::at(0x4000_0010UL)
+  let oob : @moonreg.Reg[@moonreg.ReadWrite, UInt] = @moonreg.Reg::at(0x4000_0010UL)
   let res : Result[UInt32, @moonreg.Refused] = Ok(oob.read(bus)) catch { e =&gt; Err(e) }
   match res {
     Err(OutOfBounds(offset~, width~, size~)) =&gt; {
@@ -200,7 +200,7 @@ status.write(bus, 0U)
   let bus = @moonreg.SimBus::new(0x4000_0000UL, 0x20UL)
   bus.seed_u32(0x00UL, 0x0000_000FU)
   bus.mark_w1c(0x00UL)
-  let irq : @moonreg.Reg[@moonreg.Write1ToClear] = @moonreg.Reg::at(0x4000_0000UL)
+  let irq : @moonreg.Reg[@moonreg.Write1ToClear, UInt] = @moonreg.Reg::at(0x4000_0000UL)
   irq.clear_bits(bus, 0x5U)
   println(irq.read(bus))
   let iface : &amp;@moonreg.MmioBus = bus
@@ -249,10 +249,10 @@ status.write(bus, 0U)
   println(dev.name)
   println(dev.peripherals[0].registers[0].name)
   let pac = @moonreg.generate_pac(dev)
-  println(pac.contains(&quot;pub fn UART0_CTRL() -&gt; @spec.Reg[@spec.ReadWrite]&quot;))
+  println(pac.contains(&quot;pub fn UART0_CTRL() -&gt; @spec.Reg[@spec.ReadWrite, UInt]&quot;))
   println(dev.peripherals[0].base_address.to_string(radix=16))
 }</code></pre></div>
-            <div class="out-panel"><div class="code-bar"><span>output · guide 06</span><span class="silk">stdout</span></div><div class="out-body"><div>GuideMCU</div><div>CTRL</div><div>true</div><div>40000000</div><div></div><div>// Generated PAC for GuideMCU by moonreg</div><div></div><div>///|</div><div>pub let UART0_BASE : UInt64 = 1073741824UL</div><div></div><div>///|</div><div>pub fn UART0_CTRL() -&gt; @spec.Reg[@spec.ReadWrite] {</div><div>  @spec.Reg::at(1073741824UL)</div><div>}</div><div></div><div>///|</div><div>pub let UART0_CTRL_EN : @spec.Field = @spec.Field::new(0, 1)</div></div><div class="out-note">observed output</div></div>
+            <div class="out-panel"><div class="code-bar"><span>output · guide 06</span><span class="silk">stdout</span></div><div class="out-body"><div>GuideMCU</div><div>CTRL</div><div>true</div><div>40000000</div><div></div><div>// Generated PAC for GuideMCU by moonreg</div><div></div><div>///|</div><div>pub let UART0_BASE : UInt64 = 1073741824UL</div><div></div><div>///|</div><div>pub fn UART0_CTRL() -&gt; @spec.Reg[@spec.ReadWrite, UInt] {</div><div>  @spec.Reg::at(1073741824UL)</div><div>}</div><div></div><div>///|</div><div>pub let UART0_CTRL_EN : @spec.Field = @spec.Field::new(0, 1)</div></div><div class="out-note">observed output</div></div>
           </div>
           <p data-l="en">The parser takes the device name, peripheral base, register offset and access kind, and the field's bit offset and width. The generated PAC binds each register to its access marker and each field to a <code>Field</code> value.</p><p data-l="zh">解析器读取设备名、外设基址、寄存器偏移与访问类型，以及位域的起始位与宽度；生成的 PAC 把每个寄存器绑定到对应访问标记，把每个位域绑定到 <code>Field</code> 值。</p>
           <div class="callout">
@@ -314,7 +314,7 @@ status.write(bus, 0U)
     </div>
   </div>
   <div class="wrap foot-legal">
-    <span>moonreg · REV <!-- version -->0.2.3<!-- /version --> · Apache-2.0</span>
+    <span>moonreg · REV <!-- version -->0.3.0<!-- /version --> · Apache-2.0</span>
     <span>wasm · wasm-gc · js · native</span>
   </div>
 </footer>

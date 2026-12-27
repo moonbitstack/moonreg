@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-test "compile_source emits region, typed registers, bitflags, and pod helpers" {
+test "compile_source emits region, typed registers, fields, bitflags, and pod impl" {
   let src =
     #|#reg.block(size="0x10")
     #|pub struct UartRegs {
@@ -12,6 +12,12 @@ test "compile_source emits region, typed registers, bitflags, and pod helpers" {
     #|  stat : UInt32
     #|  #reg.reg(offset="0x8", width="u32", access="w1c")
     #|  irq : UInt32
+    #|  #reg.reg(offset="0xC", width="u32", access="w1s")
+    #|  set : UInt32
+    #|  #reg.field(bits="7..=4")
+    #|  mode : UInt32
+    #|  #reg.field(bits="0")
+    #|  en : UInt32
     #|}
     #|
     #|#reg.bitflags(repr="u32")
@@ -29,12 +35,18 @@ test "compile_source emits region, typed registers, bitflags, and pod helpers" {
   assert_true(out.contains("UartRegs::ctrl"))
   assert_true(out.contains("@spec.ReadOnly"))
   assert_true(out.contains("@spec.Write1ToClear"))
+  assert_true(out.contains("@spec.Write1ToSet"))
+  assert_true(out.contains("@spec.Reg::at"))
+  assert_true(out.contains("UartRegs::field_mode"))
   assert_true(out.contains("UartFlags::flags"))
-  assert_true(out.contains("DmaDesc::field_count"))
+  assert_true(out.contains("@spec.BitFlags::of"))
+  assert_true(out.contains("pub impl @pod.Pod for DmaDesc"))
+  assert_true(out.contains("DmaDesc::decode_le"))
+  assert_true(out.contains("DmaDesc::layout"))
 }
 
 ///|
-test "compile_source rejects overlapping registers" {
+test "compile_source rejects overlapping registers and bitfields" {
   let src =
     #|#reg.block(size="0x10")
     #|pub struct BadOverlap {
@@ -47,6 +59,18 @@ test "compile_source rejects overlapping registers" {
     e => Err(e)
   }
   assert_true(res is Err(@spec.Refused::Overlap(_)))
+  let bad_bits =
+    #|#reg.block(size="0x10")
+    #|pub struct BadBits {
+    #|  #reg.field(bits="7..=4")
+    #|  f1 : UInt32
+    #|  #reg.field(bits="5..=2")
+    #|  f2 : UInt32
+    #|}
+  let rbits : Result[String, Error] = Ok(compile_source(bad_bits)) catch {
+    e => Err(e)
+  }
+  assert_true(rbits is Err(@spec.Refused::Overlap(_)))
 }
 
 ///|

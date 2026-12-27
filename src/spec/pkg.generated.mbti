@@ -3,10 +3,18 @@ package "moonbitstack/moonreg/spec"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonvar/pod",
+  "moonbitstack/moonvar/slice",
 }
 
 // Values
+pub fn read_fifo_slice(&MmioBus, UInt64, @slice.MutByteSlice) -> Unit raise Refused
+
+pub fn verify_fields_smt(ArrayView[(String, Int32, Int32)], word_bits? : Int32) -> Bool raise Refused
+
 pub fn verify_layout_smt(ArrayView[(String, Int64, Int64)], Int64) -> Bool raise Refused
+
+pub fn write_fifo_slice(&MmioBus, UInt64, BytesView) -> Unit raise Refused
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -16,6 +24,9 @@ pub(all) suberror Refused {
   Overlap(String)
   SmtRejected(String)
   SvdParse(String)
+  Timeout(addr~ : UInt64)
+  DecodeError(addr~ : UInt64)
+  BusFault(String)
 }
 pub impl Show for Refused
 
@@ -26,7 +37,11 @@ pub(all) struct BitFlags {
 }
 #alias("_[_]")
 pub fn BitFlags::bit(Self, Int32) -> Bool
+pub fn BitFlags::complement(Self) -> Self
+pub fn BitFlags::empty() -> Self
 pub fn BitFlags::has(Self, UInt32) -> Bool
+pub fn BitFlags::intersects(Self, Self) -> Bool
+pub fn BitFlags::is_empty(Self) -> Bool
 pub fn BitFlags::of(UInt32) -> Self
 pub fn BitFlags::with_cleared(Self, UInt32) -> Self
 pub fn BitFlags::with_set(Self, UInt32) -> Self
@@ -43,22 +58,89 @@ pub fn BoundedRegion::check_offset(Self, UInt64, Int32) -> UInt64 raise Refused
 pub fn BoundedRegion::new(UInt64, UInt64) -> Self
 #callsite(autofill(loc))
 pub fn BoundedRegion::require_offset(Self, UInt64, Int32, loc~ : SourceLoc) -> UInt64
+pub fn BoundedRegion::subregion(Self, UInt64, UInt64) -> Self raise Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CsrOpKind {
+  Read
+  Write
+  SetBits
+  ClearBits
+}
+
+pub struct CsrReg[Access, T] {
+  csr : UInt32
+  access : Access
+  witness : T
+}
+pub fn[Access : Default, T : Default] CsrReg::at(UInt32) -> Self[Access, T]
+pub fn[Access : CanRead + CanWrite, T : RegWord] CsrReg::clear_bits(Self[Access, T], &CsrBus, T) -> T raise Refused
+pub fn[Access : CanRead, T : RegWord] CsrReg::read(Self[Access, T], &CsrBus) -> T raise Refused
+pub fn[Access : CanRead + CanWrite, T : RegWord] CsrReg::set_bits(Self[Access, T], &CsrBus, T) -> T raise Refused
+pub fn[Access : CanWrite, T : RegWord] CsrReg::write(Self[Access, T], &CsrBus, T) -> Unit raise Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CsrTraceEntry {
+  op : CsrOpKind
+  csr : UInt32
+  value : UInt64
+  prev : UInt64
+}
+
+pub struct DmaRing[T] {
+  buf : @slice.MutByteSlice
+  capacity : Int32
+  stride : Int32
+  mut head : Int32
+  mut tail : Int32
+  mut count : Int32
+  marker : T?
+}
+pub fn[T] DmaRing::capacity(Self[T]) -> Int32
+pub fn[T] DmaRing::is_empty(Self[T]) -> Bool
+pub fn[T] DmaRing::is_full(Self[T]) -> Bool
+pub fn[T] DmaRing::len(Self[T]) -> Int32
+pub fn[T] DmaRing::new(@slice.MutByteSlice, Int32, Int32) -> Self[T] raise Refused
+pub fn[T] DmaRing::pop_index(Self[T]) -> Int32?
+pub fn[T : @pod.Pod] DmaRing::push(Self[T], T) -> Bool raise Refused
+pub fn[T] DmaRing::slot_view(Self[T], Int32) -> @pod.PodView raise Refused
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Field {
   offset : Int32
   width : Int32
 }
+pub fn Field::clear(Self) -> FieldValue
 pub fn Field::extract(Self, UInt32) -> UInt32
 pub fn Field::insert(Self, UInt32, UInt32) -> UInt32
+pub fn Field::is_set(Self, UInt32) -> Bool
 pub fn Field::mask(Self) -> UInt32
 pub fn Field::new(Int32, Int32) -> Self
+pub fn Field::overlaps(Self, Self) -> Bool
+pub fn Field::val(Self, UInt32) -> FieldValue
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FieldValue {
+  mask : UInt32
+  value : UInt32
+}
+pub fn FieldValue::apply(Self, UInt32) -> UInt32
+pub fn FieldValue::matches_all(Self, UInt32) -> Bool
+pub fn FieldValue::matches_any(Self, UInt32) -> Bool
+pub fn FieldValue::new(UInt32, UInt32) -> Self
+pub impl Add for FieldValue
 
 pub(all) enum ReadOnly {
   ReadOnly
 }
 pub impl Default for ReadOnly
 pub impl CanRead for ReadOnly
+
+pub(all) enum ReadToClear {
+  ReadToClear
+}
+pub impl Default for ReadToClear
+pub impl CanRead for ReadToClear
 
 pub(all) enum ReadWrite {
   ReadWrite
@@ -67,14 +149,47 @@ pub impl Default for ReadWrite
 pub impl CanRead for ReadWrite
 pub impl CanWrite for ReadWrite
 
-pub struct Reg[Access] {
+pub struct Reg[Access, T] {
   addr : UInt64
   access : Access
+  witness : T
 }
-pub fn[Access : Default] Reg::at(UInt64) -> Self[Access]
-pub fn[Access : CanW1C] Reg::clear_bits(Self[Access], &MmioBus, UInt32) -> Unit raise Refused
-pub fn[Access : CanRead] Reg::read(Self[Access], &MmioBus) -> UInt32 raise Refused
-pub fn[Access : CanWrite] Reg::write(Self[Access], &MmioBus, UInt32) -> Unit raise Refused
+pub fn[Access, T] Reg::addr(Self[Access, T]) -> UInt64
+pub fn[Access : Default, T : Default] Reg::at(UInt64) -> Self[Access, T]
+pub fn[Access : CanW1C, T : RegWord] Reg::clear_bits(Self[Access, T], &MmioBus, T) -> Unit raise Refused
+pub fn[Access : Default, T : Default + RegWord] Reg::in_region(BoundedRegion, UInt64) -> Self[Access, T] raise Refused
+pub fn[Access : CanRead] Reg::is_set(Self[Access, UInt32], &MmioBus, Field) -> Bool raise Refused
+pub fn[Access : CanRead] Reg::matches_all(Self[Access, UInt32], &MmioBus, FieldValue) -> Bool raise Refused
+pub fn[Access : CanRead] Reg::matches_any(Self[Access, UInt32], &MmioBus, FieldValue) -> Bool raise Refused
+pub fn[Access : CanRead + CanWrite, T : RegWord] Reg::modify(Self[Access, T], &MmioBus, (T) -> T) -> T raise Refused
+pub fn[Access : CanRead + CanWrite] Reg::modify_fields(Self[Access, UInt32], &MmioBus, FieldValue) -> UInt32 raise Refused
+pub fn[Access : CanRead, T : RegWord] Reg::read(Self[Access, T], &MmioBus) -> T raise Refused
+pub fn[Access : CanRead] Reg::read_field(Self[Access, UInt32], &MmioBus, Field) -> UInt32 raise Refused
+pub fn[Access : CanW1S, T : RegWord] Reg::set_bits(Self[Access, T], &MmioBus, T) -> Unit raise Refused
+pub fn[Access : CanWrite, T : RegWord] Reg::write(Self[Access, T], &MmioBus, T) -> Unit raise Refused
+
+pub struct RegArray[Access, T] {
+  region : BoundedRegion
+  base_offset : UInt64
+  stride : UInt64
+  len : Int32
+  access : Access
+  witness : T
+}
+#alias("_[_]")
+pub fn[Access, T : RegWord] RegArray::at(Self[Access, T], Int32) -> Reg[Access, T]
+pub fn[Access, T : RegWord] RegArray::get(Self[Access, T], Int32) -> Reg[Access, T] raise Refused
+pub fn[Access, T] RegArray::iter(Self[Access, T]) -> Iter[Reg[Access, T]]
+pub fn[Access, T] RegArray::length(Self[Access, T]) -> Int32
+pub fn[Access : Default, T : Default + RegWord] RegArray::new(BoundedRegion, UInt64, UInt64, Int32) -> Self[Access, T] raise Refused
+
+pub struct SimCsrBus {
+  regs : Map[UInt32, UInt64]
+  trace : Array[CsrTraceEntry]
+}
+pub fn SimCsrBus::new() -> Self
+pub fn SimCsrBus::seed(Self, UInt32, UInt64) -> Unit
+pub impl CsrBus for SimCsrBus
 
 pub(all) enum Write1ToClear {
   Write1ToClear
@@ -82,6 +197,13 @@ pub(all) enum Write1ToClear {
 pub impl Default for Write1ToClear
 pub impl CanRead for Write1ToClear
 pub impl CanW1C for Write1ToClear
+
+pub(all) enum Write1ToSet {
+  Write1ToSet
+}
+pub impl Default for Write1ToSet
+pub impl CanRead for Write1ToSet
+pub impl CanW1S for Write1ToSet
 
 pub(all) enum WriteOnly {
   WriteOnly
@@ -100,8 +222,19 @@ pub(open) trait CanW1C {
   fn allow_w1c(Self) -> Bool
 }
 
+pub(open) trait CanW1S {
+  fn allow_w1s(Self) -> Bool
+}
+
 pub(open) trait CanWrite {
   fn allow_write(Self) -> Bool
+}
+
+pub(open) trait CsrBus {
+  fn csr_read(Self, UInt32) -> UInt64 raise Refused
+  fn csr_write(Self, UInt32, UInt64) -> Unit raise Refused
+  fn csr_set_bits(Self, UInt32, UInt64) -> UInt64 raise Refused
+  fn csr_clear_bits(Self, UInt32, UInt64) -> UInt64 raise Refused
 }
 
 pub(open) trait MmioBus {
@@ -114,3 +247,15 @@ pub(open) trait MmioBus {
   fn write_u32(Self, UInt64, UInt32) -> Unit raise Refused
   fn write_u64(Self, UInt64, UInt64) -> Unit raise Refused
 }
+
+pub(open) trait RegWord {
+  fn byte_width(Self) -> Int32
+  fn read_bus(Self, &MmioBus, UInt64) -> Self raise Refused
+  fn write_bus(Self, &MmioBus, UInt64, Self) -> Unit raise Refused
+  fn to_u64(Self) -> UInt64
+  fn from_u64(Self, UInt64) -> Self
+}
+pub impl RegWord for Byte
+pub impl RegWord for UInt32
+pub impl RegWord for UInt16
+pub impl RegWord for UInt64
