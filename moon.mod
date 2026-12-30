@@ -1,6 +1,6 @@
 name = "moonbitstack/moonreg"
 
-version = "0.3.0"
+version = "0.3.1"
 
 readme = "README.md"
 
@@ -53,12 +53,12 @@ keywords = [
 description = "Phantom-typed MMIO/CSR registers, bitfields, bounded regions, native volatile barriers, deterministic SimBus, zero-copy DMA rings, SMT layout verification, and CMSIS-SVD / IP-XACT PAC generator for MoonBit."
 
 import {
-  "moonbitstack/moonast@0.6.0",
-  "moonbitstack/moonknob@0.5.0",
-  "moonbitstack/moonvar@0.5.0",
-  "moonbitstack/moonxml@0.3.0",
-  "moonbitstack/moonsmt@0.1.7",
-  "moonbitstack/mooncli@0.4.0",
+  "moonbitstack/moonast@0.6.1",
+  "moonbitstack/moonknob@0.5.1",
+  "moonbitstack/moonvar@0.6.0",
+  "moonbitstack/moonxml@0.4.1",
+  "moonbitstack/moonsmt@0.3.0",
+  "moonbitstack/mooncli@0.4.1",
 }
 
 source = "src"
